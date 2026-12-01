@@ -168,7 +168,6 @@ export default function AccountsPage() {
     toggleRow,
     toggleAllOnPage,
     clearSelection,
-    removeSelectedIds,
   } = useTableSelection(selectableUsers);
 
   const selectedActiveIds = useMemo(
@@ -526,7 +525,7 @@ export default function AccountsPage() {
         onConfirm={async () => {
           const res = await bulkLock.mutateAsync(selectedActiveIds);
           toast.success(`Đã khoá ${res.count} tài khoản.`);
-          removeSelectedIds(selectedActiveIds);
+          clearSelection();
           setBulkLockOpen(false);
         }}
       />
@@ -555,7 +554,7 @@ export default function AccountsPage() {
         onConfirm={async () => {
           const res = await bulkDelete.mutateAsync(selectedIds);
           toast.success(`Đã xóa ${res.count} tài khoản.`);
-          removeSelectedIds(selectedIds);
+          clearSelection();
           setBulkDeleteOpen(false);
         }}
       />

@@ -125,7 +125,6 @@ export default function LecturerTopicReviewsPage() {
     toggleRow,
     toggleAllOnPage,
     clearSelection,
-    removeSelectedIds,
   } = useTableSelection(topics);
 
   const bulkReview = useBulkDepartmentReviewTopics();
@@ -487,7 +486,7 @@ export default function LecturerTopicReviewsPage() {
             action: 'APPROVE',
           });
           toast.success(`Đã phê duyệt ${res.updated} đề tài.`);
-          removeSelectedIds(selectedPendingIds);
+          clearSelection();
           setBulkApproveOpen(false);
         }}
       />
@@ -531,7 +530,7 @@ export default function LecturerTopicReviewsPage() {
                   toast.success(
                     `Đã gửi yêu cầu chỉnh sửa cho ${res.updated} đề tài.`,
                   );
-                  removeSelectedIds(selectedRevisableIds);
+                  clearSelection();
                   setBulkReviseOpen(false);
                 } catch (err: unknown) {
                   toast.error(

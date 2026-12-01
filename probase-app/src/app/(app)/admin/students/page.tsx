@@ -166,7 +166,6 @@ export default function StudentRosterPage() {
     toggleRow,
     toggleAllOnPage,
     clearSelection,
-    removeSelectedIds,
   } = useTableSelection(students);
 
   const selectedRemovableIds = useMemo(
@@ -583,7 +582,10 @@ export default function StudentRosterPage() {
             icon={<FileSpreadsheet className="size-4" />}
             loading={exportRoster.isPending}
             onClick={() =>
-              exportRoster.mutate({ ...query, studentIds: selectedIds })
+              exportRoster.mutate(
+                { ...query, studentIds: selectedIds },
+                { onSuccess: clearSelection },
+              )
             }
           />
 
@@ -749,7 +751,7 @@ export default function StudentRosterPage() {
                 ? `Đã xóa ${res.removedCount} sinh viên (bỏ qua ${res.skippedInGroupCount} sinh viên đã có nhóm).`
                 : `Đã xóa ${res.removedCount} sinh viên khỏi danh sách đủ điều kiện.`,
             );
-            removeSelectedIds(selectedRemovableIds);
+            clearSelection();
             setBulkRemoveOpen(false);
           }}
         />

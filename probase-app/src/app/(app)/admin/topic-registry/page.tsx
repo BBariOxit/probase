@@ -281,7 +281,6 @@ export default function AdminTopicRegistryPage() {
     toggleRow,
     toggleAllOnPage,
     clearSelection,
-    removeSelectedIds,
   } = useTableSelection(topics);
 
   const bulkOpenSelected = useBulkOpenTopics();
@@ -475,7 +474,7 @@ export default function AdminTopicRegistryPage() {
                     topicIds: selectedApprovedIds,
                   });
                   toast.success(`Đã mở đăng ký ${res.updated} đề tài.`);
-                  removeSelectedIds(selectedApprovedIds);
+                  clearSelection();
                 } catch {
                   toast.error('Không mở đăng ký được các đề tài đã chọn.');
                 }
@@ -493,7 +492,7 @@ export default function AdminTopicRegistryPage() {
                 try {
                   const res = await bulkCloseSelected.mutateAsync(selectedOpenIds);
                   toast.success(`Đã đóng đăng ký ${res.updated} đề tài.`);
-                  removeSelectedIds(selectedOpenIds);
+                  clearSelection();
                 } catch {
                   toast.error('Không đóng đăng ký được các đề tài đã chọn.');
                 }
@@ -515,6 +514,7 @@ export default function AdminTopicRegistryPage() {
                   topicIds: selectedIds,
                 });
                 toast.success(`Đã xuất Excel ${selectedCount} đề tài đã chọn.`);
+                clearSelection();
               } catch {
                 toast.error('Không xuất được tệp Excel.');
               }
@@ -690,6 +690,7 @@ export default function AdminTopicRegistryPage() {
           approvedCount={approvedCount}
           semesterId={activeSemesterId}
           semesterName={activeSemester?.name ?? 'Học kỳ hiện tại'}
+          onSuccess={clearSelection}
         />
       </Tabs>
     </TooltipProvider>

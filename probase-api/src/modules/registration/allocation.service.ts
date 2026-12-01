@@ -1208,13 +1208,25 @@ export function buildAutoAllocationPlan<
   const unmatched = orderedStudents
     .filter((student) => !placedIds.has(student.id))
     .map((student) => {
-      const noSeats = remainingSeats === 0;
+      const hadCompatibleTopic =
+        slots.length > 0 &&
+        (allowCrossMajor ||
+          !student.major ||
+          slots.some(
+            (slot) =>
+              !slot.topic.major || slot.topic.major.id === student.major!.id,
+          ));
+      const noSeats =
+        slots.length === 0 || (hadCompatibleTopic && remainingSeats === 0);
+
       return {
         student,
         reasonCode: noSeats ? 'NO_OPEN_SEATS' : 'NO_COMPATIBLE_MAJOR',
         reason: noSeats
           ? 'Không còn đề tài nào trống chỗ trong đợt.'
-          : `Không còn đề tài trống chỗ thuộc chuyên ngành ${student.major?.code ?? ''}.`.trim(),
+          : !hadCompatibleTopic && student.major
+            ? `Không có đề tài trống thuộc chuyên ngành ${student.major.code}.`
+            : `Không còn đề tài trống chỗ thuộc chuyên ngành ${student.major?.code ?? ''}.`.trim(),
       };
     });
 

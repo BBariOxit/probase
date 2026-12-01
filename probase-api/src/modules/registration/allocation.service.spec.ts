@@ -132,6 +132,26 @@ describe('buildAutoAllocationPlan', () => {
     expect(plan.matched[0].matchType).toBe('CROSS_MAJOR');
     expect(plan.unmatched).toHaveLength(0);
   });
+
+  it('reports NO_COMPATIBLE_MAJOR when remaining seats are 0 in other majors and no compatible topic existed', () => {
+    const sMmt = makeStudent(1, '2299001', 'CTK46MMT', MMT);
+    const sKtpm = makeStudent(2, '2288001', 'CTK46PM', KTPM);
+    const tMmt = makeTopic(10, 'Đề tài MMT', 1, MMT, 1, 2);
+
+    const plan = buildAutoAllocationPlan({
+      students: [sMmt, sKtpm],
+      topics: [tMmt],
+      lecturerStudentCounts: new Map(),
+      strategy: 'FILL_EXISTING',
+      allowCrossMajor: false,
+    });
+
+    expect(plan.matched).toHaveLength(1);
+    expect(plan.matched[0].student.id).toBe(1);
+    expect(plan.unmatched).toHaveLength(1);
+    expect(plan.unmatched[0].student.id).toBe(2);
+    expect(plan.unmatched[0].reasonCode).toBe('NO_COMPATIBLE_MAJOR');
+  });
 });
 
 describe('AllocationService batch operations', () => {

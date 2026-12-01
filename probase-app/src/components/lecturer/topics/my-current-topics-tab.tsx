@@ -298,7 +298,6 @@ export function MyCurrentTopicsTab({
     toggleRow,
     toggleAllOnPage,
     clearSelection,
-    removeSelectedIds,
   } = useTableSelection(topics);
 
   const selectedDraftIds = useMemo(
@@ -432,7 +431,7 @@ export function MyCurrentTopicsTab({
                 .mutateAsync(selectedDraftIds)
                 .then((res) => {
                   toast.success(res.message);
-                  removeSelectedIds(selectedDraftIds);
+                  clearSelection();
                 })
                 .catch(() =>
                   toast.error('Không thể gửi duyệt các đề tài đã chọn.'),
@@ -609,7 +608,7 @@ export function MyCurrentTopicsTab({
         onConfirm={async () => {
           const res = await bulkWithdraw.mutateAsync(selectedPendingIds);
           toast.success(`Đã thu hồi ${res.updated} đề tài về bản nháp.`);
-          removeSelectedIds(selectedPendingIds);
+          clearSelection();
         }}
       />
 
@@ -622,7 +621,7 @@ export function MyCurrentTopicsTab({
         onConfirm={async () => {
           const res = await bulkDelete.mutateAsync(selectedDeletableIds);
           toast.success(`Đã xóa ${res.deleted} đề tài.`);
-          removeSelectedIds(selectedDeletableIds);
+          clearSelection();
         }}
       />
     </div>

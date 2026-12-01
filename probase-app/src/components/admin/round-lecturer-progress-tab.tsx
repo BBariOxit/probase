@@ -540,8 +540,11 @@ export function RoundLecturerProgressTab({
                       {/* Trạng thái: Đúng chuẩn nghiệp vụ đào tạo, chỉ đổi màu chữ */}
                       <TableCell className="text-center px-4 py-3.5 text-sm font-medium">
                         {lecturer.isExempt ? (
-                          <span className="text-slate-400 dark:text-neutral-500">
-                            Miễn trừ{lecturer.exemptReason ? ` (${lecturer.exemptReason})` : ''}
+                          <span
+                            className="text-slate-400 dark:text-neutral-500"
+                            title={lecturer.exemptReason || undefined}
+                          >
+                            Miễn trừ
                           </span>
                         ) : lecturer.status === 'MET' ? (
                           <span className="text-emerald-600 dark:text-emerald-400">

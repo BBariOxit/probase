@@ -21,6 +21,7 @@ interface BulkOpenDialogProps {
   approvedCount: number;
   semesterId?: number;
   semesterName: string;
+  onSuccess?: () => void;
 }
 
 export function BulkOpenDialog({
@@ -29,6 +30,7 @@ export function BulkOpenDialog({
   approvedCount,
   semesterId,
   semesterName,
+  onSuccess,
 }: BulkOpenDialogProps) {
   const bulkOpen = useBulkOpenTopics();
   const [error, setError] = useState<string | null>(null);
@@ -38,6 +40,7 @@ export function BulkOpenDialog({
     try {
       const result = await bulkOpen.mutateAsync(semesterId);
       toast.success(`Đã mở đăng ký cho ${result.updated} đề tài.`);
+      onSuccess?.();
       onOpenChange(false);
     } catch (err) {
       setError(
