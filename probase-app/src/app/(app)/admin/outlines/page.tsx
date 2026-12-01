@@ -87,6 +87,24 @@ const SUBMISSION_TYPES = [
 ] as const;
 
 type SubmissionTypeKey = (typeof SUBMISSION_TYPES)[number]['value'];
+type OutlineStatusFilter =
+  | 'ALL'
+  | 'SUBMITTED'
+  | 'NOT_SUBMITTED'
+  | 'NEEDS_REVISION';
+
+const OUTLINE_STATUS_FILTER_LABELS: Record<OutlineStatusFilter, string> = {
+  ALL: 'Mọi trạng thái',
+  SUBMITTED: 'Đã nộp',
+  NOT_SUBMITTED: 'Chưa nộp',
+  NEEDS_REVISION: 'Cần nộp lại',
+};
+
+function getOutlineSortPriority(status?: OutlineStatus | null): number {
+  if (status === 'APPROVED_BY_LECTURER' || status === 'SUBMITTED') return 0;
+  if (status === 'NEEDS_REVISION') return 1;
+  return 2;
+}
 
 function getOutlineStatusLabel(status?: OutlineStatus | null): StatusLabel {
   switch (status) {
@@ -171,6 +189,7 @@ export default function AdminOutlinesPage() {
   const [submissionType, setSubmissionType] = useState<SubmissionTypeKey>('M03');
   const [roundId, setRoundId] = useState<string>('ALL');
   const [majorId, setMajorId] = useState<string>('ALL');
+  const [statusFilter, setStatusFilter] = useState<OutlineStatusFilter>('ALL');
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
 
@@ -195,6 +214,7 @@ export default function AdminOutlinesPage() {
       semesterId: currentSemesterId,
       roundId: parsedRoundId,
       majorId: parsedMajorId,
+      status: statusFilter === 'ALL' ? undefined : statusFilter,
       search: debouncedSearch.trim() || undefined,
       page,
       limit: PAGE_SIZE,
@@ -212,11 +232,26 @@ export default function AdminOutlinesPage() {
   };
   const totalSubmitted = stats.approved + stats.submitted;
 
-  const visibleItems = useMemo(
-    () => (isOutlineTab ? items : []),
-    [isOutlineTab, items],
-  );
+  const visibleItems = useMemo(() => {
+    if (!isOutlineTab) return [];
+    return [...items].sort((a, b) => {
+      const rankDiff =
+        getOutlineSortPriority(a.outline?.status) -
+        getOutlineSortPriority(b.outline?.status);
+      if (rankDiff !== 0) return rankDiff;
+      const timeA = a.outline?.submittedAt
+        ? new Date(a.outline.submittedAt).getTime()
+        : 0;
+      const timeB = b.outline?.submittedAt
+        ? new Date(b.outline.submittedAt).getTime()
+        : 0;
+      return timeB - timeA;
+    });
+  }, [isOutlineTab, items]);
   const displayedSubmitted = isOutlineTab ? totalSubmitted : 0;
+  const displayedNotSubmitted = isOutlineTab
+    ? stats.notSubmitted + stats.needsRevision
+    : 0;
 
   const selectedItems = useMemo(
     () => (isOutlineTab ? Object.values(selectedById) : []),
@@ -292,7 +327,12 @@ export default function AdminOutlinesPage() {
     if (!currentSemesterId || exporting) return;
     setExporting(true);
     try {
-      const targetStatus = mode === 'SUBMITTED' ? 'SUBMITTED' : undefined;
+      const targetStatus =
+        mode === 'SUBMITTED'
+          ? 'SUBMITTED'
+          : statusFilter === 'ALL'
+            ? undefined
+            : statusFilter;
 
       const allItems: LecturerGroupOutlineItem[] = [];
       let currentPage = 1;
@@ -465,6 +505,22 @@ export default function AdminOutlinesPage() {
                   {displayedSubmitted}
                 </strong>
               </span>
+              {isOutlineTab && (
+                <>
+                  <span
+                    className="text-slate-300 dark:text-neutral-700"
+                    aria-hidden="true"
+                  >
+                    •
+                  </span>
+                  <span>
+                    Chưa nộp:{' '}
+                    <strong className="font-semibold text-slate-700 dark:text-neutral-300 tabular-nums">
+                      {displayedNotSubmitted}
+                    </strong>
+                  </span>
+                </>
+              )}
             </div>
           </div>
 
@@ -475,6 +531,7 @@ export default function AdminOutlinesPage() {
                 onValueChange={(val) => {
                   setSemesterId(val ? Number(val) : undefined);
                   setRoundId('ALL');
+                  setStatusFilter('ALL');
                   setSelectedById({});
                   setPage(1);
                 }}
@@ -621,6 +678,32 @@ export default function AdminOutlinesPage() {
                   {major.name}
                 </SelectItem>
               ))}
+            </SelectContent>
+          </Select>
+
+          <Select
+            value={statusFilter}
+            onValueChange={(val) => {
+              setStatusFilter((val as OutlineStatusFilter) ?? 'ALL');
+              setSelectedById({});
+              setPage(1);
+            }}
+            disabled={!isOutlineTab}
+          >
+            <SelectTrigger className="w-40 h-9 text-sm" aria-label="Lọc theo trạng thái nộp">
+              <SelectValue>
+                {(value) =>
+                  OUTLINE_STATUS_FILTER_LABELS[
+                    (value as OutlineStatusFilter) ?? 'ALL'
+                  ] ?? 'Mọi trạng thái'
+                }
+              </SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="ALL">Mọi trạng thái</SelectItem>
+              <SelectItem value="SUBMITTED">Đã nộp</SelectItem>
+              <SelectItem value="NOT_SUBMITTED">Chưa nộp</SelectItem>
+              <SelectItem value="NEEDS_REVISION">Cần nộp lại</SelectItem>
             </SelectContent>
           </Select>
         </div>

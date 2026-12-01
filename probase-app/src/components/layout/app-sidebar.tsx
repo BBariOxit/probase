@@ -3,10 +3,8 @@
 import { useMemo } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useActiveSemester, useMyEligibleProjectTypes } from '@/lib/api/master-data';
 import { useMyProfile } from '@/lib/api/me';
 import { useMyPermissions } from '@/lib/api/permissions';
-import { useMyGroup } from '@/lib/api/registration';
 import { useTopics } from '@/lib/api/topics';
 import type { SessionUser } from '@/lib/api/types';
 import { NAV_BY_ROLE, type NavItem } from '@/lib/nav';
@@ -72,7 +70,6 @@ function NavEntry({ item, badge }: { item: NavItem; badge?: number }) {
 }
 
 export function AppSidebar({ user }: { user: SessionUser }) {
-  const isStudent = user.role === 'STUDENT';
   const isLecturer = user.role === 'LECTURER' || user.role === 'GVCN';
   const { data: myProfile } = useMyProfile({ enabled: isLecturer });
   const { data: myPermissions } = useMyPermissions();
@@ -103,37 +100,6 @@ export function AppSidebar({ user }: { user: SessionUser }) {
   const pendingDepartmentCount = hasDeptReviewPerm
     ? (pendingDepartmentTopics?.total ?? 0)
     : 0;
-  const { data: myGroup } = useMyGroup({ enabled: isStudent });
-  const activeSemester = useActiveSemester();
-  const { data: eligibleTypes } = useMyEligibleProjectTypes(
-    isStudent ? activeSemester?.id : undefined,
-  );
-
-  const isKLTN = useMemo(() => {
-    if (!isStudent) return false;
-    if (myGroup?.topic?.projectType) {
-      const pt = myGroup.topic.projectType;
-      const code = pt.code?.toUpperCase() ?? '';
-      const name = pt.name?.toLowerCase() ?? '';
-      return (
-        code === 'DATN' ||
-        name.includes('khóa luận') ||
-        name.includes('tốt nghiệp')
-      );
-    }
-    if (eligibleTypes && eligibleTypes.length > 0) {
-      return eligibleTypes.some((pt) => {
-        const code = pt.code?.toUpperCase() ?? '';
-        const name = pt.name?.toLowerCase() ?? '';
-        return (
-          code === 'DATN' ||
-          name.includes('khóa luận') ||
-          name.includes('tốt nghiệp')
-        );
-      });
-    }
-    return false;
-  }, [isStudent, myGroup, eligibleTypes]);
 
   const navGroups = useMemo(() => {
     const rawGroups = NAV_BY_ROLE[user.role === 'GVCN' ? 'GVCN' : user.role];
@@ -184,17 +150,7 @@ export function AppSidebar({ user }: { user: SessionUser }) {
       return filtered;
     }
 
-    if (!isStudent) return rawGroups;
-
-    return rawGroups.map((group) => ({
-      ...group,
-      items: group.items.filter((item) => {
-        if (item.href === '/student/defense') {
-          return isKLTN;
-        }
-        return true;
-      }),
-    }));
+    return rawGroups;
   }, [
     user.role,
     isLecturer,
@@ -204,8 +160,6 @@ export function AppSidebar({ user }: { user: SessionUser }) {
     hasAllocationPerm,
     isHeadOfDepartment,
     isHomeroomTeacher,
-    isStudent,
-    isKLTN,
   ]);
 
   return (

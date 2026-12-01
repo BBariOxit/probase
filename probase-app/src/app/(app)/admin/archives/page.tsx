@@ -105,7 +105,7 @@ function getProjectTypeAbbr(projectType?: { name: string; code?: string } | null
 }
 
 export default function ArchivesPage() {
-  useRequireRole(['ADMIN']);
+  const allowed = useRequireRole(['ADMIN']);
 
   // Filters state
   const [selectedSemesterId, setSelectedSemesterId] = useState<string>('all');
@@ -189,6 +189,8 @@ export default function ArchivesPage() {
       );
     }
   };
+
+  if (!allowed) return null;
 
   return (
     <TooltipProvider delay={200}>
