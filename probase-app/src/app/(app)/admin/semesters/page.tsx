@@ -170,14 +170,18 @@ export default function SemestersPage() {
             <TableBody>
               {data?.map((semester) => {
                 const start = new Date(semester.startDate).getTime();
+                const end = new Date(semester.endDate).getTime();
                 const isUpcoming =
                   !semester.isActive && !isNaN(start) && start > now;
+                const isEnded = !semester.isActive && !isNaN(end) && end < now;
                 const isActive = semester.isActive;
 
-                const canActivate = !isActive;
+                const canActivate = !isActive && !isEnded;
                 const activateTooltip = canActivate
                   ? undefined
-                  : 'Học kỳ này đang mở';
+                  : isActive
+                    ? 'Học kỳ này đang mở'
+                    : 'Học kỳ đã kết thúc';
 
                 const canClose = isActive;
                 const closeTooltip = canClose
