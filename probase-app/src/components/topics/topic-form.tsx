@@ -9,6 +9,7 @@ import {
   useProjectTypes,
   useSemesterRounds,
   useSemesters,
+  useTopicCategories,
 } from '@/lib/api/master-data';
 import type { TopicInput } from '@/lib/api/topics';
 import { formatSemesterShort } from '@/lib/utils';
@@ -87,6 +88,7 @@ export function TopicForm({
 }) {
   const { data: semesters } = useSemesters();
   const { data: projectTypes } = useProjectTypes();
+  const { data: topicCategories } = useTopicCategories();
   const [formError, setFormError] = useState<string | null>(null);
 
   const {
@@ -145,7 +147,7 @@ export function TopicForm({
       <FormError message={formError} />
 
       <div className="space-y-4">
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2">
           {lockSemester ? (
             <div className="space-y-2">
               <Label className="text-sm sm:text-[15px] font-semibold text-slate-800 dark:text-neutral-200">
@@ -251,7 +253,47 @@ export function TopicForm({
             />
           </Field>
 
-          <div className="space-y-2 sm:col-span-2 lg:col-span-1">
+          <Field
+            label="Loại đề tài"
+            htmlFor="categoryId"
+            error={errors.categoryId?.message}
+          >
+            <Controller
+              control={control}
+              name="categoryId"
+              render={({ field }) => (
+                <Select
+                  value={field.value ?? null}
+                  onValueChange={(value) => field.onChange(value ?? undefined)}
+                >
+                  <SelectTrigger
+                    id="categoryId"
+                    className="w-full data-[size=default]:h-11 text-[15px]"
+                  >
+                    <SelectValue>
+                      {(value) =>
+                        topicCategories?.find((c) => c.id === value)?.name ??
+                        'Chọn loại đề tài'
+                      }
+                    </SelectValue>
+                  </SelectTrigger>
+                  <SelectContent>
+                    {topicCategories?.map((cat) => (
+                      <SelectItem
+                        key={cat.id}
+                        value={cat.id}
+                        className="text-[15px]"
+                      >
+                        {cat.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+            />
+          </Field>
+
+          <div className="space-y-2">
             <Label className="text-sm sm:text-[15px] font-semibold text-slate-800 dark:text-neutral-200">
               Sĩ số nhóm sinh viên
             </Label>

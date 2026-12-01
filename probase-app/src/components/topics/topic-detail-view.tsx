@@ -10,9 +10,9 @@ import {
   FileText,
   GraduationCap,
   ImageIcon,
-  Layers,
   MessageSquareText,
   Pencil,
+  Tags,
   Target,
   Users,
 } from 'lucide-react';
@@ -102,7 +102,7 @@ export function TopicDetailView({
           </h1>
         </div>
 
-        {/* Thông tin metadata (GVHD, Loại đồ án, Số lượng SV) */}
+        {/* Thông tin metadata (GVHD, Loại đề tài, Số lượng SV) */}
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1 text-sm text-slate-600 dark:text-neutral-400">
           <div className="inline-flex items-center gap-1.5">
             <GraduationCap className="size-4 text-muted-foreground/80 shrink-0" />
@@ -119,12 +119,15 @@ export function TopicDetailView({
             </Link>
           </div>
 
-          <span className="text-muted-foreground/30">•</span>
-
-          <div className="inline-flex items-center gap-1.5">
-            <Layers className="size-4 text-muted-foreground/80 shrink-0" />
-            <span>{topic.projectType.name}</span>
-          </div>
+          {topic.category && (
+            <>
+              <span className="text-muted-foreground/30">•</span>
+              <div className="inline-flex items-center gap-1.5">
+                <Tags className="size-4 text-muted-foreground/80 shrink-0" />
+                <span>{topic.category.name}</span>
+              </div>
+            </>
+          )}
 
           <span className="text-muted-foreground/30">•</span>
 

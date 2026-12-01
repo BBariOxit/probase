@@ -4,6 +4,7 @@ export const TopicSchema = z.object({
   semesterId: z.number({ message: 'Vui lòng chọn học kỳ' }).int().positive(),
   projectTypeId: z.number({ message: 'Vui lòng chọn loại đồ án' }).int().positive(),
   majorId: z.number().int().positive().optional(),
+  categoryId: z.number().int().positive().optional(),
   title: z
     .string()
     .trim()
