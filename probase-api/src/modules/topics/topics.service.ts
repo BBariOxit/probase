@@ -68,6 +68,8 @@ const LIST_SELECT = {
   status: true,
   majorId: true,
   major: { select: { id: true, name: true, code: true } },
+  categoryId: true,
+  category: { select: { id: true, name: true, code: true } },
   departmentFeedback: true,
   departmentReviewer: {
     select: { id: true, fullName: true, academicTitle: true },
@@ -209,6 +211,7 @@ const DETAIL_INCLUDE = {
   semester: { select: { id: true, name: true, code: true } },
   round: ROUND_SELECT,
   major: { select: { id: true, name: true, code: true } },
+  category: { select: { id: true, name: true, code: true } },
   departmentReviewer: {
     select: { id: true, fullName: true, academicTitle: true },
   },
@@ -281,6 +284,10 @@ export class TopicsService {
       } else {
         where.majorId = query.majorId;
       }
+    }
+
+    if (query.categoryId) {
+      where.categoryId = query.categoryId;
     }
 
     if (andConditions.length > 0) {
@@ -641,6 +648,7 @@ export class TopicsService {
         roundId: round.id,
         lecturerId: lecturerProfile.id,
         majorId: targetMajorId,
+        categoryId: source.categoryId,
         maxStudents: targetMaxStudents,
         status: TopicStatus.DRAFT,
       },

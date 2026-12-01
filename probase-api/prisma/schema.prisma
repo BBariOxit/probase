@@ -375,6 +375,20 @@ model ProjectType {
   @@map("project_types")
 }
 
+// Topic domain/field classification (used for categorization & future defense council grouping)
+model TopicCategory {
+  id          Int      @id @default(autoincrement())
+  name        String   @db.VarChar(255)
+  code        String   @unique @db.VarChar(50)
+  description String?  @db.Text
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  topics         Topic[]
+  topicProposals TopicProposal[]
+
+  @@map("topic_categories")
+}
+
 // ─────────────────────────────────────────────────────────
 // GROUP 3: TOPIC PROPOSALS (Student-initiated)
 // ─────────────────────────────────────────────────────────
@@ -384,6 +398,7 @@ model TopicProposal {
   semesterId           Int
   studentId            Int
   projectTypeId        Int
+  categoryId           Int?                @map("category_id")
   title                String
   description          String              @db.Text
   expectedOutcomes     String              @db.Text
@@ -399,12 +414,14 @@ model TopicProposal {
   semester           Semester             @relation(fields: [semesterId], references: [id], onDelete: Restrict)
   student            StudentProfile       @relation("ProposalStudent", fields: [studentId], references: [id], onDelete: Cascade)
   projectType        ProjectType          @relation(fields: [projectTypeId], references: [id], onDelete: Restrict)
+  category           TopicCategory?       @relation(fields: [categoryId], references: [id], onDelete: SetNull)
   requestedLecturer  LecturerProfile?     @relation("ProposalRequestedLecturer", fields: [requestedLecturerId], references: [id], onDelete: SetNull)
   acceptedByLecturer LecturerProfile?     @relation("ProposalAcceptedLecturer", fields: [acceptedByLecturerId], references: [id], onDelete: SetNull)
   convertedTopic     Topic?
   attachments        ProposalAttachment[]
   comments           ProposalComment[]
 
+  @@index([categoryId])
   @@map("topic_proposals")
 }
 
@@ -463,6 +480,7 @@ model Topic {
   semesterId           Int
   lecturerId           Int
   majorId              Int?                   // Department: Software Engineering (CNPM) or Networks (MMT)
+  categoryId           Int?                   @map("category_id")
   roundId              Int                    // Registration round this topic belongs to
   sourceProposalId     Int?                   @unique // Set if topic originated from a student proposal
   title                String                 // Default display title
@@ -483,6 +501,7 @@ model Topic {
   semester                Semester                @relation(fields: [semesterId], references: [id], onDelete: Restrict)
   lecturer                LecturerProfile         @relation(fields: [lecturerId], references: [id], onDelete: Restrict)
   major                   Major?                  @relation(fields: [majorId], references: [id], onDelete: SetNull)
+  category                TopicCategory?          @relation(fields: [categoryId], references: [id], onDelete: SetNull)
   departmentReviewer      LecturerProfile?        @relation("TopicDepartmentReviewer", fields: [departmentReviewerId], references: [id], onDelete: SetNull)
   round                   RegistrationRound       @relation(fields: [roundId, semesterId], references: [id, semesterId], onDelete: Restrict)
   sourceProposal          TopicProposal?          @relation(fields: [sourceProposalId], references: [id], onDelete: SetNull)
@@ -498,6 +517,7 @@ model Topic {
 
   @@unique([id, semesterId])
   @@index([roundId])
+  @@index([categoryId])
   @@map("topics")
 }
 

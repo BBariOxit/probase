@@ -26,6 +26,7 @@ import { ReportsModule } from './modules/reports/reports.module';
 import { RoundsModule } from './modules/rounds/rounds.module';
 import { SemestersModule } from './modules/semesters/semesters.module';
 import { StudentsModule } from './modules/students/students.module';
+import { TopicCategoriesModule } from './modules/topic-categories/topic-categories.module';
 import { TopicsModule } from './modules/topics/topics.module';
 import { UsersModule } from './modules/users/users.module';
 
@@ -68,6 +69,7 @@ import { UsersModule } from './modules/users/users.module';
     RoundsModule,
     SemestersModule,
     ProjectTypesModule,
+    TopicCategoriesModule,
     ProposalsModule,
     StudentsModule,
     TopicsModule,
