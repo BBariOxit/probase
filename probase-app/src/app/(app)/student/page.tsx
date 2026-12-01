@@ -462,7 +462,8 @@ function StudentTopicsContent() {
               const isHeldForOther = Boolean(
                 topic.fromProposal && topic.proposedByMe === false && !isTaken,
               );
-              const isUnavailable = isTaken || isHeldForOther;
+              const isUnavailable =
+                (isTaken || isHeldForOther) && !topic.isMyGroup;
 
               return (
                 <TableRow
@@ -515,7 +516,9 @@ function StudentTopicsContent() {
                   </TableCell>
 
                   <TableCell className="w-32 px-3 py-3.5 text-center align-middle whitespace-nowrap">
-                    {isTaken || isHeldForOther ? (
+                    {topic.isMyGroup ? (
+                      <StatusPill label="Nhóm của bạn" tone="active" />
+                    ) : isTaken || isHeldForOther ? (
                       <StatusPill label="Đã có nhóm" tone="idle" />
                     ) : (
                       <StatusPill label="Còn trống" tone="success" />
@@ -561,20 +564,36 @@ function StudentTopicsContent() {
                         className="flex items-center justify-end gap-1.5"
                         onClick={(e) => e.stopPropagation()}
                       >
-                        {isHeldForOther || topic.status !== 'OPEN' ? (
+                        {isTaken || isHeldForOther ? (
                           <DisabledRegisterButton
                             title={
-                              isHeldForOther
-                                ? 'Đề tài do sinh viên khác đề xuất'
-                                : topic.status === 'IN_PROGRESS'
-                                  ? 'Đề tài đang thực hiện'
-                                  : 'Đề tài đã đóng đăng ký'
+                              topic.isMyGroup
+                                ? 'Nhóm của bạn đang thực hiện đề tài này'
+                                : isHeldForOther
+                                  ? 'Đề tài do sinh viên khác đề xuất'
+                                  : topic.status === 'IN_PROGRESS'
+                                    ? 'Đề tài đang thực hiện'
+                                    : topic.status === 'COMPLETED'
+                                      ? 'Đề tài đã hoàn thành'
+                                      : topic.status !== 'OPEN'
+                                        ? 'Đề tài đã đóng đăng ký'
+                                        : 'Đề tài đã có nhóm đăng ký'
                             }
                           />
                         ) : (
                           <TopicRegisterButton
                             topic={topic}
-                            idle={<DisabledRegisterButton />}
+                            idle={
+                              <DisabledRegisterButton
+                                title={
+                                  topic.alreadyInAGroup
+                                    ? 'Bạn đã có nhóm đề tài trong học kỳ này'
+                                    : topic.eligibleForMe === false
+                                      ? 'Bạn không thuộc đối tượng đăng ký của đợt này'
+                                      : 'Chưa mở thời hạn đăng ký'
+                                }
+                              />
+                            }
                           />
                         )}
                         <DropdownMenu>

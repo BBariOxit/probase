@@ -1,4 +1,8 @@
-import { BadRequestException, ConflictException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+} from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import {
   GroupJoinSource,
@@ -454,6 +458,35 @@ describe('RegistrationGroupsService', () => {
         BadRequestException,
       );
       expect(prisma.registrationGroup.update).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('joinTopic', () => {
+    it('throws ForbiddenException when an active group already exists on the topic', async () => {
+      prisma.studentProfile.findUnique.mockResolvedValue({
+        id: 2,
+        cohort: '2022',
+        fullName: 'Sinh Viên B',
+      });
+      prisma.registrationGroup.findFirst.mockResolvedValue({ id: 100 });
+
+      await expect(service.joinTopic(10, 102)).rejects.toThrow(
+        ForbiddenException,
+      );
+      expect(prisma.registrationGroupMember.create).not.toHaveBeenCalled();
+    });
+
+    it('throws ConflictException when no active group exists on the topic', async () => {
+      prisma.studentProfile.findUnique.mockResolvedValue({
+        id: 2,
+        cohort: '2022',
+        fullName: 'Sinh Viên B',
+      });
+      prisma.registrationGroup.findFirst.mockResolvedValue(null);
+
+      await expect(service.joinTopic(10, 102)).rejects.toThrow(
+        ConflictException,
+      );
     });
   });
 });

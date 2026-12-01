@@ -399,30 +399,25 @@ export class RegistrationGroupsService {
   // ── join ──────────────────────────────────────────────────
 
   async joinTopic(topicId: number, userId: number) {
-    const student = await this.requireStudent(userId);
+    await this.requireStudent(userId);
 
     const group = await this.prisma.registrationGroup.findFirst({
       where: {
         topicId,
         status: { not: RegistrationGroupStatus.REJECTED },
       },
-      select: GROUP_SELECT,
+      select: { id: true },
     });
 
-    // Nothing is auto-created here on purpose: taking an unclaimed topic and
-    // joining a group that exists are different decisions, and a client that
-    // asked for one should not silently get the other.
     if (!group) {
       throw new ConflictException(
         'Đề tài này chưa có nhóm đăng ký — vui lòng đăng ký đề tài thay vì tham gia.',
       );
     }
 
-    await this.assertJoinable(group, student, { allowHeldSeats: false });
-
-    return this.addMember(group.id, student, GroupJoinSource.SELF, {
-      allowHeldSeats: false,
-    });
+    throw new ForbiddenException(
+      'Đề tài đã có nhóm đăng ký, không thể tự tham gia trực tiếp. Vui lòng liên hệ trưởng nhóm để được mời vào nhóm.',
+    );
   }
 
   async joinByCode(joinCode: string, userId: number) {

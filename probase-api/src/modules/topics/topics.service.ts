@@ -181,13 +181,6 @@ function withActiveGroup<T extends TopicWithGroups>(
   const full = occupied >= topic.maxStudents;
   const holding = group.holdUntil !== null && group.holdUntil > new Date();
 
-  // Seats above the declared size were never the leader's to keep, so a group of
-  // two on a topic for three does not get to sit on the third place.
-  const held =
-    holding && group.declaredSize
-      ? Math.max(0, Math.min(group.declaredSize, topic.maxStudents) - occupied)
-      : 0;
-
   return {
     ...rest,
     ...placement,
@@ -202,11 +195,7 @@ function withActiveGroup<T extends TopicWithGroups>(
     occupiedSeats: occupied,
     isFull: full,
     canRegister: false,
-    canJoin:
-      allowed &&
-      !full &&
-      group.openForJoin &&
-      topic.maxStudents - occupied - held > 0,
+    canJoin: false,
     eligibleForMe,
     alreadyInAGroup,
     fromProposal,

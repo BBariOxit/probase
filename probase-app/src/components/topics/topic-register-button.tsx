@@ -4,7 +4,6 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Loader2 } from 'lucide-react';
 import {
-  useJoinTopic,
   useMyGroup,
   useRegisterTopic,
 } from '@/lib/api/registration';
@@ -27,6 +26,7 @@ interface TopicLike extends TopicAvailability {
   title: string;
   maxStudents: number;
   status?: string;
+  activeGroup?: unknown;
 }
 
 export function TopicRegisterButton({
@@ -45,27 +45,20 @@ export function TopicRegisterButton({
   label?: string;
 }) {
   const register = useRegisterTopic();
-  const join = useJoinTopic();
   const [confirming, setConfirming] = useState(false);
 
-  const pending = register.isPending || join.isPending;
-  const error = register.error ?? join.error;
+  const pending = register.isPending;
+  const error = register.error;
   const isTopicOpen = !topic.status || topic.status === 'OPEN';
-  const registering = isTopicOpen && topic.canRegister;
-  const canJoin = isTopicOpen && topic.canJoin;
-
-  const showButton = registering || canJoin;
+  const registering = isTopicOpen && topic.canRegister && !topic.activeGroup;
+  const showButton = registering;
 
   function act() {
-    if (registering) {
-      register.mutate(
-        { topicId: topic.id },
-        { onSuccess: () => setConfirming(true) },
-      );
-      return;
-    }
-
-    join.mutate(topic.id, { onSuccess: () => setConfirming(true) });
+    if (!registering) return;
+    register.mutate(
+      { topicId: topic.id },
+      { onSuccess: () => setConfirming(true) },
+    );
   }
 
   return (
@@ -87,7 +80,7 @@ export function TopicRegisterButton({
               )}
             >
               {pending && <Loader2 className="size-4 animate-spin" />}
-              {label ?? (registering ? 'Đăng ký' : 'Tham gia')}
+              {label ?? 'Đăng ký'}
             </Button>
           )}
 
@@ -153,9 +146,7 @@ function Result() {
         là của bạn" quietly got wrong: it belongs to the group, not the person.
       */}
       <DialogHeader>
-        <DialogTitle>
-          {group.isLeader ? 'Đăng ký thành công' : 'Đã vào nhóm'}
-        </DialogTitle>
+        <DialogTitle>Đăng ký thành công</DialogTitle>
         <DialogDescription className="break-words [overflow-wrap:anywhere]">
           {group.topic.title}
         </DialogDescription>

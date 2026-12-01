@@ -558,4 +558,79 @@ describe('TopicsService', () => {
       );
     });
   });
+
+  describe('student availability with activeGroup', () => {
+    it('returns canRegister=false and canJoin=false when topic has an active group even with open seats', async () => {
+      prisma.studentProfile = {
+        findUnique: jest.fn().mockResolvedValue({ id: 77 }),
+      };
+      prisma.registrationGroupMember = {
+        findMany: jest.fn().mockResolvedValue([]),
+      };
+      const roundsService = (service as unknown as { rounds: any }).rounds;
+      roundsService.eligibleRoundIds.mockResolvedValue([12]);
+      phases.resolveMany.mockResolvedValue(new Map([[12, RoundPhase.OPEN]]));
+
+      const topicRow = {
+        id: 201,
+        title: 'Đề tài đã có 1 SV',
+        maxStudents: 2,
+        status: TopicStatus.OPEN,
+        semester: { id: 5, name: 'HKI', code: 'HK1' },
+        round: {
+          id: 12,
+          phase: RoundPhase.OPEN,
+          registrationStart: new Date('2026-09-01T00:00:00.000Z'),
+          registrationEnd: new Date('2026-09-15T00:00:00.000Z'),
+          projectType: { id: 1, name: 'ĐACN', code: 'DACN' },
+        },
+        sourceProposal: null,
+        registrationGroups: [
+          {
+            id: 500,
+            status: 'FORMING',
+            openForJoin: true,
+            declaredSize: null,
+            holdUntil: null,
+            _count: { members: 1 },
+          },
+        ],
+      };
+
+      prisma.topic.findMany.mockResolvedValue([topicRow]);
+      prisma.topic.count.mockResolvedValue(1);
+      prisma.topic.findUnique.mockResolvedValue(topicRow);
+
+      const listResult = await service.findAll(
+        {
+          mine: false,
+          forMyCohort: false,
+          includeDrafts: false,
+          page: 1,
+          limit: 10,
+        },
+        88,
+        Role.STUDENT,
+      );
+
+      expect(listResult.items[0]).toEqual(
+        expect.objectContaining({
+          canRegister: false,
+          canJoin: false,
+          occupiedSeats: 1,
+          isFull: false,
+        }),
+      );
+
+      const detailResult = await service.findOne(201, 88, Role.STUDENT);
+      expect(detailResult).toEqual(
+        expect.objectContaining({
+          canRegister: false,
+          canJoin: false,
+          occupiedSeats: 1,
+          isFull: false,
+        }),
+      );
+    });
+  });
 });
