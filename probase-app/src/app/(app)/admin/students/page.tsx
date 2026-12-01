@@ -29,7 +29,7 @@ import {
 import { useExportStudents, useStudents } from '@/lib/api/students';
 import { useTopicLecturers } from '@/lib/api/topics';
 import type { StudentRosterRow } from '@/lib/api/types';
-import { useRequireRole } from '@/lib/auth/use-require-role';
+import { useRequirePermission } from '@/lib/auth/use-require-role';
 import { useDebouncedValue } from '@/lib/use-debounced-value';
 import { AddEligibleStudentDialog } from '@/components/admin/add-eligible-student-dialog';
 import { EligibleStudentsImportDialog } from '@/components/admin/eligible-students-import-dialog';
@@ -111,7 +111,7 @@ function getProjectTypeAbbr(projectType?: { name: string; code?: string } | null
 }
 
 export default function StudentRosterPage() {
-  const allowed = useRequireRole('ADMIN');
+  const { allowed } = useRequirePermission('TOPIC_REGISTRY');
   const semester = useActiveSemester();
   const { data: rounds } = useRoundsForSemester(semester?.id);
   const { data: majors } = useMajors();

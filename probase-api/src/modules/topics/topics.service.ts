@@ -19,6 +19,7 @@ import { recordAudit } from '../../core/audit/audit-entry';
 import { buildRoundOpenedNotices } from '../../core/notifications/notification-templates';
 import { NotificationsService } from '../../core/notifications/notifications.service';
 import { PrismaService } from '../../core/prisma/prisma.service';
+import { SystemPermission } from '../permissions/permissions.constants';
 import { RoundPhaseService } from '../rounds/round-phase.service';
 import { RoundsService } from '../rounds/rounds.service';
 import { CloneTopicDto } from './dto/clone-topic.dto';
@@ -1021,14 +1022,16 @@ export class TopicsService {
       customPermissions?: Array<{ permission: string }>;
     },
   ) {
-    const hasCustomPerm =
-      user.customPermissions?.some(
-        (cp) => cp.permission === 'TOPIC_REVIEW_DEPT',
-      ) ?? false;
+    const hasDeptReviewPerm =
+      user.customPermissions !== undefined
+        ? user.customPermissions.some(
+            (cp) =>
+              cp.permission === (SystemPermission.TOPIC_REVIEW_DEPT as string),
+          )
+        : (user.lecturerProfile?.isHeadOfDepartment ?? false);
     const isHead =
       user.role === Role.ADMIN ||
-      (isLecturerRole(user.role) &&
-        ((user.lecturerProfile?.isHeadOfDepartment ?? false) || hasCustomPerm));
+      (isLecturerRole(user.role) && hasDeptReviewPerm);
     if (!isHead) {
       throw new ForbiddenException(
         'Bạn không có quyền thẩm định đề tài cấp Bộ môn.',
@@ -1140,8 +1143,8 @@ export class TopicsService {
     return { updated: ids.length };
   }
 
-  async open(id: number, userId: number, role: Role) {
-    const topic = await this.requireOwnTopic(id, userId, role);
+  async open(id: number, userId: number) {
+    const topic = await this.requireTopic(id);
 
     if (topic.status !== TopicStatus.APPROVED) {
       throw new ConflictException(
@@ -1180,8 +1183,8 @@ export class TopicsService {
     return opened;
   }
 
-  async close(id: number, userId: number, role: Role) {
-    const topic = await this.requireOwnTopic(id, userId, role);
+  async close(id: number) {
+    const topic = await this.requireTopic(id);
 
     if (topic.status !== TopicStatus.OPEN) {
       throw new ConflictException(
@@ -1391,14 +1394,16 @@ export class TopicsService {
       customPermissions?: Array<{ permission: string }>;
     },
   ) {
-    const hasCustomPerm =
-      user.customPermissions?.some(
-        (cp) => cp.permission === 'TOPIC_REVIEW_DEPT',
-      ) ?? false;
+    const hasDeptReviewPerm =
+      user.customPermissions !== undefined
+        ? user.customPermissions.some(
+            (cp) =>
+              cp.permission === (SystemPermission.TOPIC_REVIEW_DEPT as string),
+          )
+        : (user.lecturerProfile?.isHeadOfDepartment ?? false);
     const isHead =
       user.role === Role.ADMIN ||
-      (isLecturerRole(user.role) &&
-        ((user.lecturerProfile?.isHeadOfDepartment ?? false) || hasCustomPerm));
+      (isLecturerRole(user.role) && hasDeptReviewPerm);
     if (!isHead) {
       throw new ForbiddenException(
         'Bạn không có quyền thẩm định đề tài cấp Bộ môn.',

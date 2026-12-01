@@ -82,11 +82,13 @@ export function AppSidebar({ user }: { user: SessionUser }) {
     user.role === 'GVCN' || (myProfile?.lecturer?.isHomeroomTeacher ?? false);
 
   const hasDeptReviewPerm =
-    isHeadOfDepartment || (myPermissions?.includes('TOPIC_REVIEW_DEPT') ?? false);
+    myPermissions?.includes('TOPIC_REVIEW_DEPT') ?? false;
   const hasTopicRegistryPerm =
-    isHomeroomTeacher || (myPermissions?.includes('TOPIC_REGISTRY') ?? false);
+    myPermissions?.includes('TOPIC_REGISTRY') ?? false;
+  const hasTopicSignOffPerm =
+    myPermissions?.includes('TOPIC_SIGN_OFF') ?? false;
   const hasAllocationPerm =
-    isHomeroomTeacher || (myPermissions?.includes('STUDENT_ALLOCATION') ?? false);
+    myPermissions?.includes('STUDENT_ALLOCATION') ?? false;
 
   const lecturerMajorId = myProfile?.lecturer?.major?.id;
   const { data: pendingDepartmentTopics } = useTopics(
@@ -140,15 +142,25 @@ export function AppSidebar({ user }: { user: SessionUser }) {
       const filtered = rawGroups
         .map((group) => ({
           ...group,
+          label:
+            group.label === 'Chủ nhiệm' && !isHomeroomTeacher
+              ? 'Quản lý cấp Khoa'
+              : group.label,
           items: group.items.filter((item) => {
             if (item.href === '/lecturer/topic-reviews') {
               return hasDeptReviewPerm;
             }
             if (item.href === '/admin/topic-registry') {
-              return hasTopicRegistryPerm;
+              return hasTopicRegistryPerm || hasTopicSignOffPerm;
             }
             if (item.href === '/admin/allocations') {
               return hasAllocationPerm;
+            }
+            if (
+              item.href === '/admin/semesters' ||
+              item.href === '/admin/students'
+            ) {
+              return hasTopicRegistryPerm;
             }
             return true;
           }),
@@ -188,6 +200,7 @@ export function AppSidebar({ user }: { user: SessionUser }) {
     isLecturer,
     hasDeptReviewPerm,
     hasTopicRegistryPerm,
+    hasTopicSignOffPerm,
     hasAllocationPerm,
     isHeadOfDepartment,
     isHomeroomTeacher,

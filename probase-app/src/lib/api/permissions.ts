@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api/client';
+import { useSession } from '@/lib/auth/session';
 
 export interface PermissionDefinition {
   code: string;
@@ -159,11 +160,15 @@ export function useRevokePermission() {
   });
 }
 
-export function useMyPermissions() {
+export function useMyPermissions(options?: { enabled?: boolean }) {
+  const status = useSession((s) => s.status);
+
   return useQuery({
     queryKey: ['permissions', 'my'],
     queryFn: () => api<string[]>('/permissions/my-permissions'),
-    staleTime: 60_000,
+    enabled: (options?.enabled ?? true) && status === 'authenticated',
+    staleTime: 10_000,
+    refetchOnWindowFocus: true,
   });
 }
 

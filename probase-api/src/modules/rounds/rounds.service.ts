@@ -19,6 +19,7 @@ import { buildRoundOpenedNotices } from '../../core/notifications/notification-t
 import { NotificationsService } from '../../core/notifications/notifications.service';
 import { recordAudit } from '../../core/audit/audit-entry';
 import { PrismaService } from '../../core/prisma/prisma.service';
+import { SystemPermission } from '../permissions/permissions.constants';
 import { ExtendRoundDto } from './dto/extend-round.dto';
 import { QueryRoundsDto } from './dto/query-rounds.dto';
 import { SetSemesterRoundsDto } from './dto/set-semester-rounds.dto';
@@ -938,8 +939,11 @@ export class RoundsService {
     roundId: number,
     lecturerId: number,
     dto: UpdateLecturerQuotaDto,
-    currentUserId: number,
-    currentUserRole: Role,
+    currentUser: {
+      id: number;
+      role: Role;
+      customPermissions?: Array<{ permission: string }>;
+    },
   ) {
     const round = await this.prisma.registrationRound.findUnique({
       where: { id: roundId },
@@ -957,10 +961,19 @@ export class RoundsService {
       throw new NotFoundException('Không tìm thấy giảng viên');
     }
 
-    // Role-based check: TTBM can only update lecturers within their department
-    if (currentUserRole === Role.LECTURER) {
+    // Users with TOPIC_REGISTRY (faculty-level) can adjust any lecturer's quota;
+    // department-only reviewers (TTBM) are scoped to lecturers in their own department.
+    const hasFacultyRegistryPerm =
+      currentUser.role === Role.ADMIN ||
+      currentUser.role === Role.GVCN ||
+      (currentUser.customPermissions?.some(
+        (cp) => cp.permission === (SystemPermission.TOPIC_REGISTRY as string),
+      ) ??
+        false);
+
+    if (!hasFacultyRegistryPerm && currentUser.role === Role.LECTURER) {
       const caller = await this.prisma.lecturerProfile.findUnique({
-        where: { userId: currentUserId },
+        where: { userId: currentUser.id },
         select: { majorId: true, isHeadOfDepartment: true },
       });
       if (caller && caller.majorId && lecturer.majorId !== caller.majorId) {

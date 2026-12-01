@@ -633,4 +633,151 @@ describe('TopicsService', () => {
       );
     });
   });
+
+  describe('granular permissions for department review and sign-off', () => {
+    it('rejects TTBM when TOPIC_REVIEW_DEPT was revoked in customPermissions', async () => {
+      await expect(
+        service.reviewDepartment(
+          38,
+          { action: 'APPROVE' },
+          {
+            id: 4,
+            role: Role.LECTURER,
+            lecturerProfile: { id: 4, isHeadOfDepartment: true, majorId: 1 },
+            customPermissions: [],
+          },
+        ),
+      ).rejects.toThrow(ForbiddenException);
+    });
+
+    it('allows regular lecturer with TOPIC_REVIEW_DEPT customPermission to review topic', async () => {
+      prisma.topic.findUnique.mockResolvedValue({
+        id: 38,
+        title: 'CV Topic',
+        status: TopicStatus.PENDING_DEPARTMENT,
+        majorId: 1,
+        lecturer: { id: 5, userId: 50, fullName: 'Phan Bửu', majorId: 1 },
+        major: { id: 1, name: 'Kỹ thuật phần mềm', code: 'CNPM' },
+      });
+      prisma.topic.update.mockResolvedValue({
+        id: 38,
+        title: 'CV Topic',
+        maxStudents: 2,
+        status: TopicStatus.APPROVED,
+        majorId: 1,
+        major: { id: 1, name: 'Kỹ thuật phần mềm', code: 'CNPM' },
+        departmentFeedback: null,
+        departmentReviewer: {
+          id: 9,
+          fullName: 'GV Được Cấp Quyền',
+          academicTitle: 'ThS.',
+        },
+        round: {
+          id: 8,
+          phase: RoundPhase.PREP,
+          registrationStart: new Date(),
+          registrationEnd: new Date(),
+          projectType: { id: 3, name: 'Khóa luận tốt nghiệp', code: 'DATN' },
+        },
+        lecturer: {
+          id: 5,
+          fullName: 'Phan Bửu',
+          lecturerCode: 'GVPB',
+          academicTitle: 'ThS.',
+        },
+        semester: { id: 5, name: 'HK1', code: 'HK1-2026-2027' },
+        registrationGroups: [],
+        sourceProposal: null,
+      });
+
+      const result = await service.reviewDepartment(
+        38,
+        { action: 'APPROVE' },
+        {
+          id: 9,
+          role: Role.LECTURER,
+          lecturerProfile: { id: 9, isHeadOfDepartment: false, majorId: 1 },
+          customPermissions: [{ permission: 'TOPIC_REVIEW_DEPT' }],
+        },
+      );
+
+      expect(result.status).toBe(TopicStatus.APPROVED);
+    });
+
+    it('opens and closes another lecturer topic without requiring ownership', async () => {
+      const roundObj = {
+        id: 12,
+        semesterId: 5,
+        phase: RoundPhase.OPEN,
+        registrationStart: new Date('2026-09-01T00:00:00.000Z'),
+        registrationEnd: new Date('2026-09-15T00:00:00.000Z'),
+        semester: { name: 'HKI' },
+        projectType: { id: 1, name: 'ĐACN', code: 'DACN' },
+        eligibilities: [],
+        _count: { eligibleStudents: 0 },
+      };
+
+      prisma.topic.findUnique
+        // open(): requireTopic
+        .mockResolvedValueOnce({
+          id: 70,
+          title: 'Đề tài GV khác',
+          status: TopicStatus.APPROVED,
+          lecturerId: 99,
+          majorId: 1,
+          semesterId: 5,
+          _count: { registrationGroups: 0 },
+        })
+        // open(): topicForNotice
+        .mockResolvedValueOnce({
+          id: 70,
+          title: 'Đề tài GV khác',
+          lecturer: { userId: 201 },
+          round: roundObj,
+        })
+        // close(): requireTopic
+        .mockResolvedValueOnce({
+          id: 70,
+          title: 'Đề tài GV khác',
+          status: TopicStatus.OPEN,
+          lecturerId: 99,
+          majorId: 1,
+          semesterId: 5,
+          _count: { registrationGroups: 0 },
+        });
+
+      const makeDetail = (status: TopicStatus) => ({
+        id: 70,
+        title: 'Đề tài GV khác',
+        maxStudents: 2,
+        status,
+        majorId: 1,
+        major: { id: 1, name: 'Kỹ thuật phần mềm', code: 'CNPM' },
+        departmentFeedback: null,
+        departmentReviewer: null,
+        round: roundObj,
+        lecturer: {
+          id: 99,
+          fullName: 'GV Khác',
+          lecturerCode: 'GV99',
+          academicTitle: 'TS.',
+        },
+        semester: { id: 5, name: 'HK1', code: 'HK1' },
+        registrationGroups: [],
+        sourceProposal: null,
+      });
+
+      prisma.topic.update
+        .mockResolvedValueOnce(makeDetail(TopicStatus.OPEN))
+        .mockResolvedValueOnce(makeDetail(TopicStatus.APPROVED));
+      phases.resolveMany.mockResolvedValue(new Map([[12, RoundPhase.OPEN]]));
+
+      const opened = await service.open(70, 500);
+      expect(opened.status).toBe(TopicStatus.OPEN);
+
+      const closed = await service.close(70);
+      expect(closed.status).toBe(TopicStatus.APPROVED);
+      expect(prisma.lecturerProfile.findUnique).not.toHaveBeenCalled();
+    });
+  });
 });

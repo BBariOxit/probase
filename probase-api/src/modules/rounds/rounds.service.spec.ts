@@ -1,3 +1,4 @@
+import { ForbiddenException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import {
   GroupMemberStatus,
@@ -14,8 +15,10 @@ describe('RoundsService', () => {
   let service: RoundsService;
   let prisma: {
     studentProfile: { findUnique: jest.Mock };
+    lecturerProfile: { findUnique: jest.Mock };
     roundStudentEligibility: { findMany: jest.Mock };
-    registrationRound: { findMany: jest.Mock };
+    roundLecturerQuota: { upsert: jest.Mock };
+    registrationRound: { findMany: jest.Mock; findUnique: jest.Mock };
     registrationGroupMember: { findFirst: jest.Mock };
   };
   let phases: { resolveMany: jest.Mock };
@@ -25,13 +28,20 @@ describe('RoundsService', () => {
       studentProfile: {
         findUnique: jest.fn().mockResolvedValue({ id: 7, cohort: '2022' }),
       },
+      lecturerProfile: {
+        findUnique: jest.fn(),
+      },
       roundStudentEligibility: {
         findMany: jest
           .fn()
           .mockResolvedValue([{ roundId: 10 }, { roundId: 11 }]),
       },
+      roundLecturerQuota: {
+        upsert: jest.fn(),
+      },
       registrationRound: {
         findMany: jest.fn(),
+        findUnique: jest.fn(),
       },
       registrationGroupMember: {
         findFirst: jest.fn(),
@@ -123,6 +133,64 @@ describe('RoundsService', () => {
       });
 
       expect(result.map((r) => r.id)).toEqual([11, 10]);
+    });
+  });
+
+  describe('updateLecturerQuota', () => {
+    it('allows a LECTURER with TOPIC_REGISTRY customPermission to adjust quota across departments', async () => {
+      prisma.registrationRound.findUnique.mockResolvedValue({ id: 10 });
+      prisma.lecturerProfile.findUnique.mockResolvedValue({
+        id: 22,
+        majorId: 2,
+        fullName: 'GV Bộ môn khác',
+      });
+      prisma.roundLecturerQuota.upsert.mockResolvedValue({
+        roundId: 10,
+        lecturerId: 22,
+        targetQuota: 4,
+      });
+
+      const res = await service.updateLecturerQuota(
+        10,
+        22,
+        { targetQuota: 4 },
+        {
+          id: 9,
+          role: Role.LECTURER,
+          customPermissions: [{ permission: 'TOPIC_REGISTRY' }],
+        },
+      );
+
+      expect(res).toEqual({ roundId: 10, lecturerId: 22, targetQuota: 4 });
+      expect(prisma.roundLecturerQuota.upsert).toHaveBeenCalled();
+    });
+
+    it('blocks a department-only LECTURER from adjusting another department lecturer quota', async () => {
+      prisma.registrationRound.findUnique.mockResolvedValue({ id: 10 });
+      prisma.lecturerProfile.findUnique
+        .mockResolvedValueOnce({
+          id: 22,
+          majorId: 2,
+          fullName: 'GV Bộ môn khác',
+        })
+        .mockResolvedValueOnce({
+          majorId: 1,
+          isHeadOfDepartment: true,
+        });
+
+      await expect(
+        service.updateLecturerQuota(
+          10,
+          22,
+          { targetQuota: 4 },
+          {
+            id: 9,
+            role: Role.LECTURER,
+            customPermissions: [{ permission: 'TOPIC_REVIEW_DEPT' }],
+          },
+        ),
+      ).rejects.toThrow(ForbiddenException);
+      expect(prisma.roundLecturerQuota.upsert).not.toHaveBeenCalled();
     });
   });
 });

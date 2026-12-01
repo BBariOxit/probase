@@ -24,7 +24,7 @@ import type {
   AllocationTopic,
   UnplacedStudent,
 } from '@/lib/api/types';
-import { useRequireGvcnOrAdmin } from '@/lib/auth/use-require-role';
+import { useRequirePermission } from '@/lib/auth/use-require-role';
 import { cn } from '@/lib/utils';
 import { AutoAllocationDialog } from '@/components/admin/auto-allocation-dialog';
 import { FinalizeRoundDialog } from '@/components/admin/finalize-round-dialog';
@@ -50,7 +50,7 @@ import {
 } from '@/components/ui/tooltip';
 
 export default function AllocationDeskPage() {
-  const { allowed } = useRequireGvcnOrAdmin('STUDENT_ALLOCATION');
+  const { allowed } = useRequirePermission('STUDENT_ALLOCATION');
   const semester = useActiveSemester();
   const { data: rounds } = useRoundsForSemester(semester?.id);
   const [picked, setPicked] = useState<number | null>(null);

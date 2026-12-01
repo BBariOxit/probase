@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { ArrowLeft, Loader2, Lock, LockOpen } from 'lucide-react';
 import { toast } from 'sonner';
 import { useTopic, useTopicTransition } from '@/lib/api/topics';
-import { useRequireGvcnOrAdmin } from '@/lib/auth/use-require-role';
+import { useRequirePermission } from '@/lib/auth/use-require-role';
 import { useBreadcrumbLabel } from '@/lib/breadcrumb-context';
 import { TopicDetailView } from '@/components/topics/topic-detail-view';
 import { Button } from '@/components/ui/button';
@@ -16,7 +16,11 @@ export default function AdminTopicDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = use(params);
-  const { allowed } = useRequireGvcnOrAdmin('TOPIC_REGISTRY');
+  const { allowed, permissions, isAdmin } = useRequirePermission([
+    'TOPIC_REGISTRY',
+    'TOPIC_SIGN_OFF',
+  ]);
+  const canSignOff = isAdmin || permissions.includes('TOPIC_SIGN_OFF');
   const { data: topic, isPending, error } = useTopic(Number(id));
   const transition = useTopicTransition();
 
@@ -84,7 +88,7 @@ export default function AdminTopicDetailPage({
       <TopicDetailView
         topic={topic}
         actions={
-          topic.status === 'APPROVED' ? (
+          canSignOff && topic.status === 'APPROVED' ? (
             <Button
               disabled={transition.isPending}
               onClick={() =>
@@ -102,7 +106,7 @@ export default function AdminTopicDetailPage({
               )}
               <span>Mở đăng ký</span>
             </Button>
-          ) : topic.status === 'OPEN' ? (
+          ) : canSignOff && topic.status === 'OPEN' ? (
             <Button
               variant="outline"
               disabled={transition.isPending}

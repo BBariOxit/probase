@@ -22,6 +22,7 @@ import { memoryStorage } from 'multer';
 import { Role } from '../../../generated/prisma/client';
 import { GetUser } from '../auth/decorators/get-user.decorator';
 import { Roles } from '../auth/decorators/roles.decorator';
+import type { RequestUser } from '../auth/guards/roles.guard';
 import { RequirePermissions } from '../permissions/require-permissions.decorator';
 import { SystemPermission } from '../permissions/permissions.constants';
 import {
@@ -79,15 +80,13 @@ export class RoundsController {
     @Param('id', ParseIntPipe) roundId: number,
     @Param('lecturerId', ParseIntPipe) lecturerId: number,
     @Body() dto: UpdateLecturerQuotaDto,
-    @GetUser('id') userId: number,
-    @GetUser('role') role: Role,
+    @GetUser() user: RequestUser,
   ) {
     return this.roundsService.updateLecturerQuota(
       roundId,
       lecturerId,
       dto,
-      userId,
-      role,
+      user,
     );
   }
 
@@ -130,7 +129,10 @@ export class RoundsController {
     return this.requirements.setForRound(id, dto, userId);
   }
 
-  @RequirePermissions(SystemPermission.TOPIC_REGISTRY)
+  @RequirePermissions(
+    SystemPermission.TOPIC_REGISTRY,
+    SystemPermission.STUDENT_ALLOCATION,
+  )
   @Post(':id/unlock')
   unlock(
     @Param('id', ParseIntPipe) id: number,

@@ -37,7 +37,7 @@ export const useSession = create<SessionState>((set) => ({
 }));
 
 export function homePathFor(role: Role): string {
-  if (role === 'ADMIN' || role === 'GVCN') return '/admin/topic-registry';
-  if (role === 'LECTURER') return '/lecturer';
+  if (role === 'ADMIN') return '/admin/topic-registry';
+  if (role === 'LECTURER' || role === 'GVCN') return '/lecturer';
   return '/student';
 }
