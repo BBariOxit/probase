@@ -1,6 +1,12 @@
 'use client';
 
-import { ChevronDown, Download, FileCheck2, Filter, Loader2 } from 'lucide-react';
+import {
+  ChevronDown,
+  Download,
+  FileCheck2,
+  Filter,
+  Loader2,
+} from 'lucide-react';
 import { toast } from 'sonner';
 import { useExportTopics, type ExportTopicsMode } from '@/lib/api/topics';
 import type { TopicStatus } from '@/lib/api/types';
@@ -19,6 +25,7 @@ interface TopicExportMenuProps {
   filteredCount: number;
   filters: {
     status?: TopicStatus;
+    projectTypeId?: number;
     lecturerId?: number;
     q?: string;
   };
@@ -113,4 +120,3 @@ export function TopicExportMenu({
     </DropdownMenu>
   );
 }
-
