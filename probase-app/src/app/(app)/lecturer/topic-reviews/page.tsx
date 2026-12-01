@@ -16,6 +16,7 @@ import { useMyProfile } from '@/lib/api/me';
 import { useMyPermissions } from '@/lib/api/permissions';
 import {
   useBulkDepartmentReviewTopics,
+  useDepartmentReviewTopic,
   useTopics,
 } from '@/lib/api/topics';
 import { useSemesters } from '@/lib/api/master-data';
@@ -67,6 +68,12 @@ const dateFormat = new Intl.DateTimeFormat('vi-VN', {
   year: 'numeric',
 });
 
+const STATUS_FILTERS = [
+  { value: 'PENDING_DEPARTMENT', label: 'Chờ duyệt' },
+  { value: 'APPROVED', label: 'Đã duyệt' },
+  { value: 'ALL', label: 'Tất cả trạng thái' },
+] as const;
+
 export default function LecturerTopicReviewsPage() {
   const allowed = useRequireRole(['LECTURER', 'GVCN']);
   const { data: profile, isPending: isProfilePending } = useMyProfile({
@@ -94,6 +101,7 @@ export default function LecturerTopicReviewsPage() {
   const [bulkApproveOpen, setBulkApproveOpen] = useState(false);
   const [bulkReviseOpen, setBulkReviseOpen] = useState(false);
   const [bulkFeedback, setBulkFeedback] = useState('');
+  const [approvingTopicId, setApprovingTopicId] = useState<number | null>(null);
   const debouncedSearch = useDebounce(search);
 
   const { data: semesters } = useSemesters();
@@ -125,9 +133,29 @@ export default function LecturerTopicReviewsPage() {
     toggleRow,
     toggleAllOnPage,
     clearSelection,
+    removeSelectedIds,
   } = useTableSelection(topics);
 
   const bulkReview = useBulkDepartmentReviewTopics();
+  const departmentReview = useDepartmentReviewTopic();
+
+  async function handleQuickApprove(topicId: number) {
+    try {
+      setApprovingTopicId(topicId);
+      await departmentReview.mutateAsync({
+        id: topicId,
+        data: { action: 'APPROVE' },
+      });
+      removeSelectedIds([topicId]);
+      toast.success('Đã duyệt đề tài. Đề tài sẵn sàng để Giáo vụ mở đăng ký.');
+    } catch (err: unknown) {
+      toast.error(
+        err instanceof Error ? err.message : 'Có lỗi xảy ra khi duyệt đề tài.',
+      );
+    } finally {
+      setApprovingTopicId(null);
+    }
+  }
 
   const selectedPendingIds = useMemo(
     () =>
@@ -249,16 +277,24 @@ export default function LecturerTopicReviewsPage() {
                 ) {
                   setFilterStatus(val);
                   setPage(1);
+                  clearSelection();
                 }
               }}
             >
-              <SelectTrigger className="w-44">
-                <SelectValue />
+              <SelectTrigger className="w-48" aria-label="Lọc theo trạng thái">
+                <SelectValue>
+                  {(value) =>
+                    STATUS_FILTERS.find((option) => option.value === value)
+                      ?.label ?? 'Chờ duyệt'
+                  }
+                </SelectValue>
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="PENDING_DEPARTMENT">Chờ duyệt</SelectItem>
-                <SelectItem value="APPROVED">Đã duyệt</SelectItem>
-                <SelectItem value="ALL">Tất cả trạng thái</SelectItem>
+                {STATUS_FILTERS.map((option) => (
+                  <SelectItem key={option.value} value={option.value}>
+                    {option.label}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
 
@@ -361,13 +397,19 @@ export default function LecturerTopicReviewsPage() {
               <TableBody>
                 {topics.map((topic) => {
                   const checked = isSelected(topic.id);
+                  const isApproving =
+                    departmentReview.isPending && approvingTopicId === topic.id;
                   return (
                   <TableRow
                     key={topic.id}
                     data-state={checked ? 'selected' : undefined}
-                    className="transition-colors hover:bg-slate-50/70 dark:hover:bg-neutral-800/40"
+                    onClick={() => setSelectedTopicId(topic.id)}
+                    className="cursor-pointer transition-colors hover:bg-slate-50/70 dark:hover:bg-neutral-800/40"
                   >
-                    <TableCell className="w-11 px-3 py-3.5 text-center align-middle">
+                    <TableCell
+                      className="w-11 px-3 py-3.5 text-center align-middle"
+                      onClick={(e) => e.stopPropagation()}
+                    >
                       <Checkbox
                         checked={checked}
                         onCheckedChange={(val) => toggleRow(topic, val)}
@@ -378,6 +420,7 @@ export default function LecturerTopicReviewsPage() {
                       <div className="w-full max-w-[360px] whitespace-normal">
                         <Link
                           href={`/lecturer/topics/${topic.id}?from=topic-reviews`}
+                          onClick={(e) => e.stopPropagation()}
                           className="line-clamp-2 font-bold text-slate-900 dark:text-neutral-100 hover:text-primary dark:hover:text-primary transition-colors leading-snug break-words [overflow-wrap:anywhere] whitespace-normal"
                           title={topic.title}
                         >
@@ -397,22 +440,36 @@ export default function LecturerTopicReviewsPage() {
                     <TableCell className="w-28 px-3 py-3.5 align-middle whitespace-nowrap text-muted-foreground tabular-nums">
                       {dateFormat.format(new Date(topic.createdAt))}
                     </TableCell>
-                    <TableCell className="w-32 px-4 py-3.5 align-middle text-right whitespace-nowrap">
+                    <TableCell
+                      className="w-32 px-4 py-3.5 align-middle text-right whitespace-nowrap"
+                      onClick={(e) => e.stopPropagation()}
+                    >
                       {topic.status === 'PENDING_DEPARTMENT' ||
                       topic.status === 'PENDING' ? (
                         <Button
                           size="sm"
-                          onClick={() => setSelectedTopicId(topic.id)}
+                          disabled={isApproving}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            void handleQuickApprove(topic.id);
+                          }}
                           className="cursor-pointer gap-1.5 font-semibold"
                         >
-                          <Check className="size-4" />
-                          <span>Duyệt</span>
+                          {isApproving ? (
+                            <Loader2 className="size-4 animate-spin" />
+                          ) : (
+                            <Check className="size-4" />
+                          )}
+                          <span>{isApproving ? 'Đang duyệt…' : 'Duyệt'}</span>
                         </Button>
                       ) : topic.status === 'APPROVED' ? (
                         <Button
                           size="sm"
                           variant="outline"
-                          onClick={() => setSelectedTopicId(topic.id)}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setSelectedTopicId(topic.id);
+                          }}
                           className="cursor-pointer gap-1.5 font-medium text-amber-700 hover:text-amber-800 hover:bg-amber-50 dark:text-amber-400 dark:hover:bg-amber-950/30 border-amber-300 dark:border-amber-700"
                         >
                           <RotateCcw className="size-3.5" />
@@ -422,7 +479,10 @@ export default function LecturerTopicReviewsPage() {
                         <Button
                           size="sm"
                           variant="ghost"
-                          onClick={() => setSelectedTopicId(topic.id)}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setSelectedTopicId(topic.id);
+                          }}
                           className="cursor-pointer gap-1.5 font-medium"
                         >
                           <Eye className="size-3.5" />
@@ -470,7 +530,7 @@ export default function LecturerTopicReviewsPage() {
         topicId={selectedTopicId}
         onClose={() => setSelectedTopicId(null)}
         stage="DEPARTMENT"
-        isHeadOfDepartment={isHeadOfDepartment}
+        isHeadOfDepartment={canReviewDept}
       />
 
       <ConfirmDialog

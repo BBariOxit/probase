@@ -4,6 +4,7 @@ import {
   HttpException,
   HttpStatus,
   Injectable,
+  Logger,
   UnauthorizedException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -68,6 +69,7 @@ function isDluEmail(email: string): boolean {
 
 @Injectable()
 export class AuthService {
+  private readonly logger = new Logger(AuthService.name);
   private readonly refreshSecret: string;
   private readonly refreshExpiresIn: string;
   private readonly frontendUrl: string;
@@ -215,7 +217,9 @@ export class AuthService {
         ]);
 
         if (!tokenInfoRes.ok) {
-          throw new Error('Google token không hợp lệ hoặc đã hết hạn');
+          throw new Error(
+            `Google tokeninfo returned HTTP ${tokenInfoRes.status}`,
+          );
         }
 
         const tokenInfo = (await tokenInfoRes.json()) as {
@@ -225,12 +229,17 @@ export class AuthService {
           email_verified?: string | boolean;
         };
         const userInfo = userInfoRes.ok
-          ? ((await userInfoRes.json()) as { name?: string; picture?: string })
+          ? ((await userInfoRes.json()) as {
+              email?: string;
+              email_verified?: string | boolean;
+              name?: string;
+              picture?: string;
+            })
           : {};
 
         googlePayload = {
-          email: tokenInfo.email,
-          email_verified: tokenInfo.email_verified,
+          email: tokenInfo.email ?? userInfo.email,
+          email_verified: tokenInfo.email_verified ?? userInfo.email_verified,
           aud:
             this.googleClientId &&
             (tokenInfo.aud === this.googleClientId ||
@@ -247,12 +256,17 @@ export class AuthService {
         );
 
         if (!response.ok) {
-          throw new Error('Google token không hợp lệ hoặc đã hết hạn');
+          throw new Error(
+            `Google id_token verification returned HTTP ${response.status}`,
+          );
         }
 
         googlePayload = (await response.json()) as typeof googlePayload;
       }
-    } catch {
+    } catch (err) {
+      this.logger.warn(
+        `Google SSO verification failed: ${err instanceof Error ? err.message : String(err)}`,
+      );
       throw new UnauthorizedException(
         'Xác thực tài khoản Google thất bại hoặc mã token đã hết hạn',
       );
@@ -312,6 +326,13 @@ export class AuthService {
       where: { email },
       include: includeProfiles,
     });
+
+    if (!user && typeof this.prisma.user.findFirst === 'function') {
+      user = await this.prisma.user.findFirst({
+        where: { email: { equals: email, mode: 'insensitive' } },
+        include: includeProfiles,
+      });
+    }
 
     if (!user) {
       const localPart = email.split('@')[0];

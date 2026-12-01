@@ -200,7 +200,15 @@ export default function LecturerOutlinesPage() {
           onValueChange={(val) => setStatusFilter(val ?? 'ALL')}
         >
           <SelectTrigger className="w-full sm:w-[180px] h-9 text-sm">
-            <SelectValue placeholder="Trạng thái" />
+            <SelectValue placeholder="Trạng thái">
+              {(val) => {
+                if (!val || val === 'ALL') return 'Tất cả trạng thái';
+                if (val === 'SUBMITTED') return 'Đã nộp';
+                if (val === 'NEEDS_REVISION') return 'Cần nộp lại';
+                if (val === 'NOT_SUBMITTED') return 'Chưa nộp';
+                return 'Tất cả trạng thái';
+              }}
+            </SelectValue>
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="ALL">Tất cả trạng thái</SelectItem>
@@ -216,7 +224,12 @@ export default function LecturerOutlinesPage() {
             onValueChange={(val) => setSemesterId(val ? Number(val) : undefined)}
           >
             <SelectTrigger className="w-full sm:w-[200px] h-9 text-sm">
-              <SelectValue placeholder="Chọn học kỳ" />
+              <SelectValue placeholder="Chọn học kỳ">
+                {(val) =>
+                  semesters.find((s) => String(s.id) === String(val))?.name ??
+                  'Chọn học kỳ'
+                }
+              </SelectValue>
             </SelectTrigger>
             <SelectContent>
               {semesters.map((s) => (

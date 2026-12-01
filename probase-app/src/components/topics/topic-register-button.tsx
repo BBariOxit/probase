@@ -81,7 +81,10 @@ export function TopicRegisterButton({
               size={size}
               onClick={act}
               disabled={pending}
-              className={cn('relative z-10 font-semibold shadow-xs cursor-pointer', buttonClassName)}
+              className={cn(
+                'relative z-10 font-semibold shadow-xs cursor-pointer',
+                buttonClassName,
+              )}
             >
               {pending && <Loader2 className="size-4 animate-spin" />}
               {label ?? (registering ? 'Đăng ký' : 'Tham gia')}
@@ -165,17 +168,6 @@ function Result() {
       */}
       <div className="space-y-4">
         {group.topic.maxStudents > 1 && <GroupSeatList group={group} />}
-
-        {group.isLeader && group.topic.maxStudents > 1 && (
-          <div className="rounded-lg border border-slate-200 dark:border-neutral-700/80 bg-slate-50 dark:bg-neutral-800/40 p-3 text-xs text-muted-foreground">
-            <p className="font-medium text-slate-800 dark:text-neutral-200 mb-1">
-              Mời thành viên vào nhóm
-            </p>
-            <p>
-              Bạn có thể vào trang nhóm để mời thêm bạn cùng làm bằng MSSV (tối đa {group.topic.maxStudents} sinh viên).
-            </p>
-          </div>
-        )}
       </div>
 
       <DialogFooter className="flex-col gap-2 pt-2 sm:flex-row sm:justify-between">

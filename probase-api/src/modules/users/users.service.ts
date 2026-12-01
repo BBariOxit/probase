@@ -7,7 +7,7 @@ import {
 import * as bcrypt from 'bcrypt';
 import { randomInt } from 'crypto';
 import { MailService } from '../../core/mail/mail.service';
-import { Role } from '../../../generated/prisma/client';
+import { Prisma, Role } from '../../../generated/prisma/client';
 import { recordAudit } from '../../core/audit/audit-entry';
 import { PrismaService } from '../../core/prisma/prisma.service';
 import { CreateUserDto } from './dto/create-user.dto';
@@ -174,26 +174,54 @@ export class UsersService {
 
   async findAll(query: QueryUsersDto) {
     const { role, isActive, search, page, limit } = query;
+    const trimmedSearch = search?.trim();
 
-    const where = {
-      ...(role !== undefined ? { role } : { role: { not: Role.ADMIN } }),
-      ...(isActive !== undefined && { isActive }),
-      ...(search && {
+    const andFilters: Prisma.UserWhereInput[] = [];
+
+    if (role === Role.GVCN) {
+      andFilters.push({
         OR: [
-          { email: { contains: search, mode: 'insensitive' as const } },
+          { role: Role.GVCN },
+          { lecturerProfile: { isHomeroomTeacher: true } },
+        ],
+      });
+    } else if (role === Role.LECTURER) {
+      andFilters.push({
+        role: Role.LECTURER,
+        OR: [
+          { lecturerProfile: null },
+          { lecturerProfile: { isHomeroomTeacher: false } },
+        ],
+      });
+    } else if (role !== undefined) {
+      andFilters.push({ role });
+    } else {
+      andFilters.push({ role: { not: Role.ADMIN } });
+    }
+
+    if (isActive !== undefined) {
+      andFilters.push({ isActive });
+    }
+
+    if (trimmedSearch) {
+      andFilters.push({
+        OR: [
+          { email: { contains: trimmedSearch, mode: 'insensitive' } },
           {
             studentProfile: {
-              fullName: { contains: search, mode: 'insensitive' as const },
+              fullName: { contains: trimmedSearch, mode: 'insensitive' },
             },
           },
           {
             lecturerProfile: {
-              fullName: { contains: search, mode: 'insensitive' as const },
+              fullName: { contains: trimmedSearch, mode: 'insensitive' },
             },
           },
         ],
-      }),
-    };
+      });
+    }
+
+    const where: Prisma.UserWhereInput = { AND: andFilters };
 
     const skip = (page - 1) * limit;
 
@@ -217,6 +245,9 @@ export class UsersService {
               lecturerCode: true,
               fullName: true,
               academicTitle: true,
+              isHomeroomTeacher: true,
+              isHeadOfDepartment: true,
+              isAcademicAssistant: true,
             },
           },
         },
@@ -753,16 +784,63 @@ export class UsersService {
       }
     }
 
-    if (dto.role && dto.role !== user.role) {
+    const currentEffectiveRole: Role =
+      user.role === Role.ADMIN
+        ? Role.ADMIN
+        : user.role === Role.GVCN || user.lecturerProfile?.isHomeroomTeacher
+          ? Role.GVCN
+          : user.role;
+
+    const roleChanged =
+      dto.role !== undefined && dto.role !== currentEffectiveRole;
+
+    if (dto.role && roleChanged) {
       this.requireProfileForRole(dto.role, user);
     }
+
+    const persistedRole =
+      dto.role === Role.GVCN && user.lecturerProfile ? Role.LECTURER : dto.role;
 
     return this.prisma.$transaction(async (tx) => {
       const updated = await tx.user.update({
         where: { id },
-        data: dto,
+        data: {
+          ...(dto.email !== undefined && { email: dto.email }),
+          ...(persistedRole !== undefined && { role: persistedRole }),
+          ...(dto.isActive !== undefined && { isActive: dto.isActive }),
+        },
         select: USER_SELECT,
       });
+
+      if (roleChanged && user.lecturerProfile) {
+        if (dto.role === Role.GVCN) {
+          await tx.lecturerProfile.update({
+            where: { userId: id },
+            data: {
+              isHomeroomTeacher: true,
+              isHeadOfDepartment: false,
+              isAcademicAssistant: false,
+            },
+          });
+        } else if (dto.role === Role.LECTURER) {
+          await tx.lecturerProfile.update({
+            where: { userId: id },
+            data: {
+              isHomeroomTeacher: false,
+              isAcademicAssistant: false,
+            },
+          });
+        } else if (dto.role === Role.ADMIN) {
+          await tx.lecturerProfile.update({
+            where: { userId: id },
+            data: {
+              isHomeroomTeacher: false,
+              isHeadOfDepartment: false,
+              isAcademicAssistant: true,
+            },
+          });
+        }
+      }
 
       await recordAudit(tx, {
         userId: actorId,
@@ -773,10 +851,14 @@ export class UsersService {
         // rather than as a snapshot somebody has to diff by eye.
         oldValue: {
           ...(dto.email !== undefined && { email: user.email }),
-          ...(dto.role !== undefined && { role: user.role }),
+          ...(roleChanged && { role: currentEffectiveRole }),
           ...(dto.isActive !== undefined && { isActive: user.isActive }),
         },
-        newValue: { ...dto },
+        newValue: {
+          ...(dto.email !== undefined && { email: dto.email }),
+          ...(roleChanged && { role: dto.role }),
+          ...(dto.isActive !== undefined && { isActive: dto.isActive }),
+        },
       });
 
       return updated;

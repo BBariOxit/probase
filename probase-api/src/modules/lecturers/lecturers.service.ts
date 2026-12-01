@@ -240,34 +240,43 @@ export class LecturersService {
   }
 
   async findAdminRoster(query: QueryAdminLecturersDto) {
-    const where: Prisma.LecturerProfileWhereInput = {
-      ...(query.majorId && { majorId: query.majorId }),
-      ...(query.q && {
+    const andFilters: Prisma.LecturerProfileWhereInput[] = [];
+    if (query.majorId) {
+      andFilters.push({ majorId: query.majorId });
+    }
+    if (query.q) {
+      andFilters.push({
         OR: [
           { fullName: { contains: query.q, mode: 'insensitive' } },
           { lecturerCode: { contains: query.q, mode: 'insensitive' } },
           { user: { email: { contains: query.q, mode: 'insensitive' } } },
         ],
-      }),
-    };
+      });
+    }
 
     if (query.role && query.role !== 'ALL') {
       if (query.role === 'ADMIN') {
-        where.OR = [
-          { isAcademicAssistant: true },
-          { user: { role: Role.ADMIN } },
-        ];
+        andFilters.push({
+          OR: [{ isAcademicAssistant: true }, { user: { role: Role.ADMIN } }],
+        });
       } else if (query.role === 'TTBM') {
-        where.isHeadOfDepartment = true;
+        andFilters.push({ isHeadOfDepartment: true });
       } else if (query.role === 'GVCN') {
-        where.OR = [{ isHomeroomTeacher: true }, { user: { role: Role.GVCN } }];
+        andFilters.push({
+          OR: [{ isHomeroomTeacher: true }, { user: { role: Role.GVCN } }],
+        });
       } else if (query.role === 'LECTURER') {
-        where.isHeadOfDepartment = false;
-        where.isAcademicAssistant = false;
-        where.isHomeroomTeacher = false;
-        where.user = { role: Role.LECTURER };
+        andFilters.push({
+          isHeadOfDepartment: false,
+          isAcademicAssistant: false,
+          isHomeroomTeacher: false,
+          user: { role: Role.LECTURER },
+        });
       }
     }
+
+    const where: Prisma.LecturerProfileWhereInput =
+      andFilters.length > 0 ? { AND: andFilters } : {};
 
     const [rows, total] = await Promise.all([
       this.prisma.lecturerProfile.findMany({

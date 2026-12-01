@@ -31,6 +31,15 @@ function GoogleLoginButtonInner({
     onError: () => {
       onError('Đăng nhập Google thất bại hoặc cửa sổ đăng nhập đã bị đóng.');
     },
+    onNonOAuthError: (nonOAuthError) => {
+      if (nonOAuthError.type === 'popup_failed_to_open') {
+        onError(
+          'Trình duyệt đang chặn cửa sổ đăng nhập Google. Vui lòng cho phép pop-up và thử lại.',
+        );
+      } else {
+        onError('Đăng nhập Google thất bại hoặc cửa sổ đăng nhập đã bị đóng.');
+      }
+    },
   });
 
   return (
