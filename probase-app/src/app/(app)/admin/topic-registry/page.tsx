@@ -38,7 +38,7 @@ import {
   BulkIconAction,
 } from '@/components/shared/bulk-action-bar';
 import { Checkbox } from '@/components/ui/checkbox';
-import { useRequireGvcnOrAdmin } from '@/lib/auth/use-require-role';
+import { useRequirePermission } from '@/lib/auth/use-require-role';
 import { useDebouncedValue } from '@/lib/use-debounced-value';
 import type { TopicListItem, TopicStatus } from '@/lib/api/types';
 import { useProjectTypes, useSemesters } from '@/lib/api/master-data';
@@ -144,7 +144,13 @@ function OriginBadge({ fromProposal }: { fromProposal: boolean }) {
 }
 
 /** Quick actions dropdown for a single topic row. */
-function TopicActionsDropdown({ topic }: { topic: TopicListItem }) {
+function TopicActionsDropdown({
+  topic,
+  canSignOff,
+}: {
+  topic: TopicListItem;
+  canSignOff: boolean;
+}) {
   const transition = useTopicTransition();
   const mine = transition.variables?.id === topic.id && transition.isPending;
 
@@ -177,7 +183,7 @@ function TopicActionsDropdown({ topic }: { topic: TopicListItem }) {
           <span>Xem chi tiết</span>
         </DropdownMenuItem>
 
-        {topic.status === 'APPROVED' && (
+        {canSignOff && topic.status === 'APPROVED' && (
           <DropdownMenuItem
             className="cursor-pointer gap-2 text-emerald-600 dark:text-emerald-400 focus:text-emerald-700 dark:focus:text-emerald-300"
             disabled={transition.isPending}
@@ -194,7 +200,7 @@ function TopicActionsDropdown({ topic }: { topic: TopicListItem }) {
           </DropdownMenuItem>
         )}
 
-        {topic.status === 'OPEN' && (
+        {canSignOff && topic.status === 'OPEN' && (
           <DropdownMenuItem
             className="cursor-pointer gap-2 text-rose-600 dark:text-rose-400 focus:text-rose-700 dark:focus:text-rose-300"
             disabled={transition.isPending}
@@ -216,9 +222,16 @@ function TopicActionsDropdown({ topic }: { topic: TopicListItem }) {
 }
 
 export default function AdminTopicRegistryPage() {
-  const { allowed, isLoading } = useRequireGvcnOrAdmin('TOPIC_REGISTRY');
+  const { allowed, permissions, isAdmin } = useRequirePermission([
+    'TOPIC_REGISTRY',
+    'TOPIC_SIGN_OFF',
+  ]);
+  const canManageRegistry = isAdmin || permissions.includes('TOPIC_REGISTRY');
+  const canSignOff = isAdmin || permissions.includes('TOPIC_SIGN_OFF');
 
   const [activeTab, setActiveTab] = useState<'topics' | 'progress'>('topics');
+  const effectiveTab =
+    !canManageRegistry && activeTab === 'progress' ? 'topics' : activeTab;
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<TopicStatus | 'ALL'>('ALL');
@@ -313,9 +326,11 @@ export default function AdminTopicRegistryPage() {
             icon={CalendarRange}
             title="Chưa có học kỳ nào đang mở. Vui lòng kích hoạt một học kỳ để quản lý đề tài."
             action={
-              <Button render={<Link href="/admin/semesters" />} size="sm">
-                Đi tới quản lý học kỳ
-              </Button>
+              canManageRegistry ? (
+                <Button render={<Link href="/admin/semesters" />} size="sm">
+                  Đi tới quản lý học kỳ
+                </Button>
+              ) : undefined
             }
           />
         </div>
@@ -326,7 +341,7 @@ export default function AdminTopicRegistryPage() {
   return (
     <TooltipProvider delay={200}>
       <Tabs
-        value={activeTab}
+        value={effectiveTab}
         onValueChange={(val) => setActiveTab(val as 'topics' | 'progress')}
         className="w-full min-w-0 space-y-4"
       >
@@ -338,28 +353,30 @@ export default function AdminTopicRegistryPage() {
               onClick={() => setActiveTab('topics')}
               className={cn(
                 'group inline-flex items-center gap-2 pb-0.5 text-xl font-bold tracking-tight transition-colors cursor-pointer relative',
-                activeTab === 'topics'
+                effectiveTab === 'topics'
                   ? 'text-foreground after:absolute after:-bottom-3.5 after:left-0 after:right-0 after:h-[3px] after:rounded-full after:bg-primary'
                   : 'text-muted-foreground hover:text-foreground',
               )}
             >
               Sổ đề tài
             </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('progress')}
-              className={cn(
-                'group inline-flex items-center gap-2 pb-0.5 text-xl font-bold tracking-tight transition-colors cursor-pointer relative',
-                activeTab === 'progress'
-                  ? 'text-foreground after:absolute after:-bottom-3.5 after:left-0 after:right-0 after:h-[3px] after:rounded-full after:bg-primary'
-                  : 'text-muted-foreground hover:text-foreground',
-              )}
-            >
-              Tiến độ nộp đề tài
-            </button>
+            {canManageRegistry && (
+              <button
+                type="button"
+                onClick={() => setActiveTab('progress')}
+                className={cn(
+                  'group inline-flex items-center gap-2 pb-0.5 text-xl font-bold tracking-tight transition-colors cursor-pointer relative',
+                  effectiveTab === 'progress'
+                    ? 'text-foreground after:absolute after:-bottom-3.5 after:left-0 after:right-0 after:h-[3px] after:rounded-full after:bg-primary'
+                    : 'text-muted-foreground hover:text-foreground',
+                )}
+              >
+                Tiến độ nộp đề tài
+              </button>
+            )}
           </div>
 
-          {activeTab === 'topics' && (
+          {effectiveTab === 'topics' && (
             <div className="flex flex-wrap items-center gap-2">
               <TopicExportMenu
                 semesterId={activeSemesterId}
@@ -375,19 +392,21 @@ export default function AdminTopicRegistryPage() {
                 disabled={!hasActiveSemester}
               />
 
-              <Button
-                className="gap-2 cursor-pointer shadow-xs"
-                onClick={() => setBulkOpen(true)}
-                disabled={!hasActiveSemester || approvedCount === 0}
-              >
-                <Check className="size-4" />
-                Mở đăng ký đồng loạt
-                {approvedCount > 0 && (
-                  <span className="rounded-full bg-white/20 px-1.5 py-0.5 text-xs font-semibold">
-                    {approvedCount}
-                  </span>
-                )}
-              </Button>
+              {canSignOff && (
+                <Button
+                  className="gap-2 cursor-pointer shadow-xs"
+                  onClick={() => setBulkOpen(true)}
+                  disabled={!hasActiveSemester || approvedCount === 0}
+                >
+                  <Check className="size-4" />
+                  Mở đăng ký đồng loạt
+                  {approvedCount > 0 && (
+                    <span className="rounded-full bg-white/20 px-1.5 py-0.5 text-xs font-semibold">
+                      {approvedCount}
+                    </span>
+                  )}
+                </Button>
+              )}
             </div>
           )}
         </div>
@@ -495,7 +514,7 @@ export default function AdminTopicRegistryPage() {
             itemName="đề tài"
             onClear={clearSelection}
           >
-            {selectedApprovedIds.length > 0 && (
+            {canSignOff && selectedApprovedIds.length > 0 && (
               <BulkIconAction
                 tone="primary"
                 label={`Mở đăng ký (${selectedApprovedIds.length})`}
@@ -516,7 +535,7 @@ export default function AdminTopicRegistryPage() {
               />
             )}
 
-            {selectedOpenIds.length > 0 && (
+            {canSignOff && selectedOpenIds.length > 0 && (
               <BulkIconAction
                 tone="danger"
                 label={`Đóng đăng ký (${selectedOpenIds.length})`}
@@ -670,7 +689,10 @@ export default function AdminTopicRegistryPage() {
                         {dateFormat.format(new Date(topic.createdAt))}
                       </TableCell>
                       <TableCell className="w-20 px-2 text-center whitespace-nowrap">
-                        <TopicActionsDropdown topic={topic} />
+                        <TopicActionsDropdown
+                          topic={topic}
+                          canSignOff={canSignOff}
+                        />
                       </TableCell>
                     </TableRow>
                   );
@@ -710,25 +732,29 @@ export default function AdminTopicRegistryPage() {
           )}
         </TabsContent>
 
-        <TabsContent value="progress">
-          <RoundLecturerProgressTab
-            semesterId={activeSemesterId}
-            onFilterByLecturer={(id) => {
-              setLecturerId(id);
-              setActiveTab('topics');
-            }}
-          />
-        </TabsContent>
+        {canManageRegistry && (
+          <TabsContent value="progress">
+            <RoundLecturerProgressTab
+              semesterId={activeSemesterId}
+              onFilterByLecturer={(id) => {
+                setLecturerId(id);
+                setActiveTab('topics');
+              }}
+            />
+          </TabsContent>
+        )}
 
         {/* ── Bulk open dialog ── */}
-        <BulkOpenDialog
-          open={bulkOpen}
-          onOpenChange={setBulkOpen}
-          approvedCount={approvedCount}
-          semesterId={activeSemesterId}
-          semesterName={activeSemester?.name ?? 'Học kỳ hiện tại'}
-          onSuccess={clearSelection}
-        />
+        {canSignOff && (
+          <BulkOpenDialog
+            open={bulkOpen}
+            onOpenChange={setBulkOpen}
+            approvedCount={approvedCount}
+            semesterId={activeSemesterId}
+            semesterName={activeSemester?.name ?? 'Học kỳ hiện tại'}
+            onSuccess={clearSelection}
+          />
+        )}
       </Tabs>
     </TooltipProvider>
   );

@@ -24,7 +24,7 @@ import type {
   AllocationTopic,
   UnplacedStudent,
 } from '@/lib/api/types';
-import { useRequireGvcnOrAdmin } from '@/lib/auth/use-require-role';
+import { useRequirePermission } from '@/lib/auth/use-require-role';
 import { cn } from '@/lib/utils';
 import { AutoAllocationDialog } from '@/components/admin/auto-allocation-dialog';
 import { FinalizeRoundDialog } from '@/components/admin/finalize-round-dialog';
@@ -50,7 +50,7 @@ import {
 } from '@/components/ui/tooltip';
 
 export default function AllocationDeskPage() {
-  const { allowed } = useRequireGvcnOrAdmin('STUDENT_ALLOCATION');
+  const { allowed } = useRequirePermission('STUDENT_ALLOCATION');
   const semester = useActiveSemester();
   const { data: rounds } = useRoundsForSemester(semester?.id);
   const [picked, setPicked] = useState<number | null>(null);
@@ -442,14 +442,6 @@ function Desk({
                           >
                             {topic.major.code}
                           </Badge>
-                        )}
-                        {topic.existingMembers.length > 0 && (
-                          <span className="truncate">
-                            Đã có:{' '}
-                            {topic.existingMembers
-                              .map((m) => m.fullName)
-                              .join(', ')}
-                          </span>
                         )}
                         {selectedCount > 0 && enoughSeats && !majorFits && (
                           <span className="text-amber-600 dark:text-amber-400 font-medium">

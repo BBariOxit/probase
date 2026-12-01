@@ -30,6 +30,7 @@ export interface TopicQuery {
   lecturerId?: number;
   excludeLecturerId?: number;
   majorId?: number;
+  categoryId?: number;
   status?: TopicStatus;
   reviewStage?: 'DEPARTMENT' | 'ALL';
   q?: string;
@@ -50,6 +51,7 @@ export interface TopicInput {
   semesterId: number;
   projectTypeId: number;
   majorId?: number;
+  categoryId?: number | null;
   title: string;
   description: string;
   objectives?: string;

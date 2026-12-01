@@ -85,20 +85,6 @@ export function useRegisterTopic() {
   });
 }
 
-export function useJoinTopic() {
-  const queryClient = useQueryClient();
-  const invalidate = useInvalidateRegistration();
-
-  return useMutation({
-    mutationFn: (topicId: number) =>
-      api<RegistrationGroup>(`/topics/${topicId}/join`, { method: 'POST' }),
-    onSuccess: (data) => {
-      queryClient.setQueryData(groupKeys.mine(), data);
-      return invalidate();
-    },
-  });
-}
-
 export function useJoinPreview(code: string) {
   return useQuery({
     queryKey: groupKeys.preview(code),

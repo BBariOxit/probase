@@ -9,6 +9,7 @@ export const QueryTopicsSchema = z.object({
   lecturerId: z.coerce.number().int().positive().optional(),
   excludeLecturerId: z.coerce.number().int().positive().optional(),
   majorId: z.coerce.number().int().positive().optional(),
+  categoryId: z.coerce.number().int().positive().optional(),
   // Students never widen their own visibility with this — TopicsService
   // intersects whatever is asked for with the statuses their role may see.
   status: z.enum(TopicStatus).optional(),

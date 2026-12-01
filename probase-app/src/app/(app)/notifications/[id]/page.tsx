@@ -94,10 +94,8 @@ function getNotificationAction(
   ) {
     if (isLecturer) {
       return {
-        label: 'Xem đề cương M03',
-        url: notice.targetId
-          ? `/lecturer/groups/${notice.targetId}`
-          : '/lecturer/outlines',
+        label: 'Xem bài nộp M03',
+        url: '/lecturer/outlines',
         icon: FileText,
       };
     }

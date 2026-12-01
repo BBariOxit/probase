@@ -82,10 +82,7 @@ export default function LecturerTopicReviewsPage() {
   const { data: myPermissions, isPending: isPermsPending } = useMyPermissions();
 
   const lecturer = profile?.lecturer;
-  const isHeadOfDepartment = lecturer?.isHeadOfDepartment ?? false;
-  const canReviewDept =
-    isHeadOfDepartment ||
-    (myPermissions?.includes('TOPIC_REVIEW_DEPT') ?? false);
+  const canReviewDept = myPermissions?.includes('TOPIC_REVIEW_DEPT') ?? false;
 
   const [activeTab, setActiveTab] = useState<'reviews' | 'progress'>('reviews');
   const [filterStatus, setFilterStatus] = useState<
@@ -195,7 +192,7 @@ export default function LecturerTopicReviewsPage() {
       <div className="isolate overflow-hidden rounded-xl border border-slate-300 dark:border-neutral-700 bg-white dark:bg-[#1e1e1e] shadow-2xs">
         <EmptyState
           icon={ClipboardCheck}
-          title="Chức năng này chỉ dành cho Tổ trưởng Bộ môn."
+          title="Bạn chưa được cấp quyền thẩm định đề tài cấp Bộ môn."
         />
       </div>
     );

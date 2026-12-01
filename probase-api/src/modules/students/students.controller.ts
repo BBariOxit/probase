@@ -1,9 +1,10 @@
 import { Controller, Get, Header, Query, StreamableFile } from '@nestjs/common';
-import { Roles } from '../auth/decorators/roles.decorator';
+import { SystemPermission } from '../permissions/permissions.constants';
+import { RequirePermissions } from '../permissions/require-permissions.decorator';
 import { QueryStudentsDto } from './dto/query-students.dto';
 import { StudentsService } from './students.service';
 
-@Roles('ADMIN')
+@RequirePermissions(SystemPermission.TOPIC_REGISTRY)
 @Controller('students')
 export class StudentsController {
   constructor(private readonly studentsService: StudentsService) {}

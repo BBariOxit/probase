@@ -211,6 +211,8 @@ export interface TopicListItem extends TopicAvailability {
   status: TopicStatus;
   majorId?: number | null;
   major?: { id: number; name: string; code: string } | null;
+  categoryId?: number | null;
+  category?: { id: number; name: string; code: string } | null;
   departmentFeedback?: string | null;
   departmentReviewer?: {
     id: number;
@@ -238,6 +240,8 @@ export interface TopicDetail extends TopicAvailability {
   status: TopicStatus;
   majorId?: number | null;
   major?: { id: number; name: string; code: string } | null;
+  categoryId?: number | null;
+  category?: { id: number; name: string; code: string } | null;
   departmentFeedback?: string | null;
   departmentReviewer?: {
     id: number;
@@ -586,6 +590,17 @@ export interface Major {
 
 export interface ProjectTypeDetail extends ProjectType {
   _count: { rounds: number; topicProposals: number };
+}
+
+export interface TopicCategory {
+  id: number;
+  name: string;
+  code: string;
+  description?: string | null;
+}
+
+export interface TopicCategoryDetail extends TopicCategory {
+  _count: { topics: number; topicProposals: number };
 }
 
 export interface UserAccount {

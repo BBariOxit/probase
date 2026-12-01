@@ -22,7 +22,7 @@ import {
   useUpdateSemester,
 } from '@/lib/api/master-data';
 import type { Semester } from '@/lib/api/types';
-import { useRequireRole } from '@/lib/auth/use-require-role';
+import { useRequirePermission } from '@/lib/auth/use-require-role';
 import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { EmptyState } from '@/components/shared/empty-state';
 import { StatusPill, type StatusTone } from '@/components/shared/status-pill';
@@ -124,7 +124,7 @@ function ActionMenuItem({
 }
 
 export default function SemestersPage() {
-  const allowed = useRequireRole('ADMIN');
+  const { allowed, isAdmin } = useRequirePermission('TOPIC_REGISTRY');
   const { data, isPending, error } = useSemesters();
   const create = useCreateSemester();
   const update = useUpdateSemester();
@@ -144,12 +144,14 @@ export default function SemestersPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-end gap-3">
-        <Button onClick={() => setEditing('new')}>
-          <Plus />
-          Thêm học kỳ
-        </Button>
-      </div>
+      {isAdmin && (
+        <div className="flex items-center justify-end gap-3">
+          <Button onClick={() => setEditing('new')}>
+            <Plus />
+            Thêm học kỳ
+          </Button>
+        </div>
+      )}
 
       {error && (
         <p className="text-sm text-destructive">Không tải được danh sách.</p>
@@ -229,50 +231,52 @@ export default function SemestersPage() {
                           <Settings2 className="size-4" />
                           Đợt đăng ký
                         </Button>
-                        <DropdownMenu>
-                          <DropdownMenuTrigger
-                            render={
-                              <Button
-                                variant="ghost"
-                                size="icon-sm"
-                                aria-label={`Thao tác cho ${semester.name}`}
-                              >
-                                <MoreHorizontal className="size-4" />
-                              </Button>
-                            }
-                          />
-                          <DropdownMenuContent align="end" className="w-40">
-                            <ActionMenuItem
-                              icon={Pencil}
-                              label="Chỉnh sửa"
-                              onClick={() => setEditing(semester)}
+                        {isAdmin && (
+                          <DropdownMenu>
+                            <DropdownMenuTrigger
+                              render={
+                                <Button
+                                  variant="ghost"
+                                  size="icon-sm"
+                                  aria-label={`Thao tác cho ${semester.name}`}
+                                >
+                                  <MoreHorizontal className="size-4" />
+                                </Button>
+                              }
                             />
-                            <ActionMenuItem
-                              icon={Play}
-                              label="Mở học kỳ"
-                              disabled={!canActivate}
-                              tooltip={activateTooltip}
-                              onClick={() => setActivating(semester)}
-                            />
-                            <DropdownMenuSeparator />
-                            <ActionMenuItem
-                              icon={CircleOff}
-                              label="Đóng đợt"
-                              disabled={!canClose}
-                              tooltip={closeTooltip}
-                              variant="destructive"
-                              onClick={() => setClosing(semester)}
-                            />
-                            <ActionMenuItem
-                              icon={Trash2}
-                              label="Xóa"
-                              disabled={!canDelete}
-                              tooltip={deleteTooltip}
-                              variant="destructive"
-                              onClick={() => setDeleting(semester)}
-                            />
-                          </DropdownMenuContent>
-                        </DropdownMenu>
+                            <DropdownMenuContent align="end" className="w-40">
+                              <ActionMenuItem
+                                icon={Pencil}
+                                label="Chỉnh sửa"
+                                onClick={() => setEditing(semester)}
+                              />
+                              <ActionMenuItem
+                                icon={Play}
+                                label="Mở học kỳ"
+                                disabled={!canActivate}
+                                tooltip={activateTooltip}
+                                onClick={() => setActivating(semester)}
+                              />
+                              <DropdownMenuSeparator />
+                              <ActionMenuItem
+                                icon={CircleOff}
+                                label="Đóng đợt"
+                                disabled={!canClose}
+                                tooltip={closeTooltip}
+                                variant="destructive"
+                                onClick={() => setClosing(semester)}
+                              />
+                              <ActionMenuItem
+                                icon={Trash2}
+                                label="Xóa"
+                                disabled={!canDelete}
+                                tooltip={deleteTooltip}
+                                variant="destructive"
+                                onClick={() => setDeleting(semester)}
+                              />
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        )}
                       </div>
                     </TableCell>
                   </TableRow>
@@ -293,14 +297,16 @@ export default function SemestersPage() {
             icon={CalendarRange}
             title="Chưa có học kỳ nào. Mọi thứ khác trong hệ thống đều bắt đầu từ đây."
             action={
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setEditing('new')}
-              >
-                <Plus />
-                Thêm học kỳ đầu tiên
-              </Button>
+              isAdmin ? (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setEditing('new')}
+                >
+                  <Plus />
+                  Thêm học kỳ đầu tiên
+                </Button>
+              ) : undefined
             }
           />
         )}
@@ -316,7 +322,7 @@ export default function SemestersPage() {
         <p className="text-sm text-destructive">{remove.error.message}</p>
       )}
 
-      {editing && (
+      {isAdmin && editing && (
         <SemesterDialog
           semester={editing === 'new' ? null : editing}
           existingSemesters={data ?? []}
@@ -329,36 +335,41 @@ export default function SemestersPage() {
         />
       )}
 
-      <ConfirmDialog
-        open={activating !== null}
-        onOpenChange={(open) => !open && setActivating(null)}
-        title="Mở học kỳ?"
-        description={
-          currentActiveSemester && currentActiveSemester.id !== activating?.id
-            ? `Học kỳ "${activating?.name}" sẽ được kích hoạt làm học kỳ hiện tại, đồng thời tự động đóng "${currentActiveSemester.name}".`
-            : `Học kỳ "${activating?.name}" sẽ được kích hoạt làm học kỳ hiện tại của hệ thống.`
-        }
-        confirmLabel="Mở học kỳ"
-        onConfirm={() => activate.mutateAsync(activating!.id)}
-      />
+      {isAdmin && (
+        <>
+          <ConfirmDialog
+            open={activating !== null}
+            onOpenChange={(open) => !open && setActivating(null)}
+            title="Mở học kỳ?"
+            description={
+              currentActiveSemester &&
+              currentActiveSemester.id !== activating?.id
+                ? `Học kỳ "${activating?.name}" sẽ được kích hoạt làm học kỳ hiện tại, đồng thời tự động đóng "${currentActiveSemester.name}".`
+                : `Học kỳ "${activating?.name}" sẽ được kích hoạt làm học kỳ hiện tại của hệ thống.`
+            }
+            confirmLabel="Mở học kỳ"
+            onConfirm={() => activate.mutateAsync(activating!.id)}
+          />
 
-      <ConfirmDialog
-        open={closing !== null}
-        onOpenChange={(open) => !open && setClosing(null)}
-        title="Đóng đợt đăng ký?"
-        description={`Học kỳ "${closing?.name}" sẽ được đóng lại. Sinh viên và giảng viên sẽ không thể đăng ký mới.`}
-        confirmLabel="Đóng đợt"
-        onConfirm={() => deactivate.mutateAsync(closing!.id)}
-      />
+          <ConfirmDialog
+            open={closing !== null}
+            onOpenChange={(open) => !open && setClosing(null)}
+            title="Đóng đợt đăng ký?"
+            description={`Học kỳ "${closing?.name}" sẽ được đóng lại. Sinh viên và giảng viên sẽ không thể đăng ký mới.`}
+            confirmLabel="Đóng đợt"
+            onConfirm={() => deactivate.mutateAsync(closing!.id)}
+          />
 
-      <ConfirmDialog
-        open={deleting !== null}
-        onOpenChange={(open) => !open && setDeleting(null)}
-        title="Xoá học kỳ?"
-        description={`"${deleting?.name}" sẽ bị xoá. Nếu học kỳ đã có đợt đăng ký hoặc đề tài thì hệ thống sẽ từ chối.`}
-        confirmLabel="Xoá học kỳ"
-        onConfirm={() => remove.mutateAsync(deleting!.id)}
-      />
+          <ConfirmDialog
+            open={deleting !== null}
+            onOpenChange={(open) => !open && setDeleting(null)}
+            title="Xoá học kỳ?"
+            description={`"${deleting?.name}" sẽ bị xoá. Nếu học kỳ đã có đợt đăng ký hoặc đề tài thì hệ thống sẽ từ chối.`}
+            confirmLabel="Xoá học kỳ"
+            onConfirm={() => remove.mutateAsync(deleting!.id)}
+          />
+        </>
+      )}
     </div>
   );
 }

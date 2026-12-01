@@ -10,6 +10,7 @@ import { PrismaService } from '../../../core/prisma/prisma.service';
 import { ROLES_KEY, RequiredRole } from '../decorators/roles.decorator';
 import { resolveUserPermissionRoles } from '../../permissions/permissions.constants';
 import { PERMISSIONS_KEY } from '../../permissions/require-permissions.decorator';
+import { getCachedRolePermissions } from '../../permissions/role-permissions-cache';
 
 export interface RequestLecturerProfile {
   id: number;
@@ -44,33 +45,10 @@ export interface RequestUser {
 
 @Injectable()
 export class RolesGuard implements CanActivate {
-  private rolePermsCache: Map<string, Set<string>> | null = null;
-  private cacheExpiresAt = 0;
-
   constructor(
     private readonly reflector: Reflector,
     private readonly prisma: PrismaService,
   ) {}
-
-  private async getRolePermissions(): Promise<Map<string, Set<string>>> {
-    const now = Date.now();
-    if (this.rolePermsCache && now < this.cacheExpiresAt) {
-      return this.rolePermsCache;
-    }
-    const records = await this.prisma.rolePermission.findMany({
-      select: { role: true, permission: true },
-    });
-    const map = new Map<string, Set<string>>();
-    for (const r of records) {
-      if (!map.has(r.role)) {
-        map.set(r.role, new Set());
-      }
-      map.get(r.role)!.add(r.permission);
-    }
-    this.rolePermsCache = map;
-    this.cacheExpiresAt = now + 15_000;
-    return map;
-  }
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const requiredRoles = this.reflector.getAllAndOverride<RequiredRole[]>(
@@ -115,7 +93,7 @@ export class RolesGuard implements CanActivate {
       // 1.2. Khớp quyền được cấu hình cho vai trò/chức vụ
       const roles = resolveUserPermissionRoles(user);
 
-      const rolePerms = await this.getRolePermissions();
+      const rolePerms = await getCachedRolePermissions(this.prisma);
       const resolvedPerms = new Set<string>(userCustomPerms);
       for (const r of roles) {
         const perms = rolePerms.get(r);

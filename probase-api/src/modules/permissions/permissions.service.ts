@@ -16,6 +16,7 @@ import {
   SystemPermission,
   SystemRole,
 } from './permissions.constants';
+import { invalidateRolePermissionsCache } from './role-permissions-cache';
 
 const USER_PERMISSION_SUBJECT_SELECT = {
   id: true,
@@ -389,6 +390,8 @@ export class PermissionsService {
         newValue: { permissions: sanitizedPermissions },
       });
     });
+
+    invalidateRolePermissionsCache();
 
     return {
       role,

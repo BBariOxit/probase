@@ -93,6 +93,12 @@ export const NAV_BY_ROLE: Record<Role, NavGroup[]> = {
           ready: true,
         },
         {
+          href: '/lecturer/outlines',
+          label: 'Bài nộp',
+          icon: FileCheck2,
+          ready: true,
+        },
+        {
           href: '/lecturer/proposals',
           label: 'Đề xuất từ SV',
           icon: Lightbulb,
@@ -132,6 +138,18 @@ export const NAV_BY_ROLE: Record<Role, NavGroup[]> = {
           icon: Shuffle,
           ready: true,
         },
+        {
+          href: '/admin/semesters',
+          label: 'Đợt đăng ký',
+          icon: CalendarRange,
+          ready: true,
+        },
+        {
+          href: '/admin/students',
+          label: 'SV đủ điều kiện',
+          icon: BookUser,
+          ready: true,
+        },
       ],
     },
   ],
@@ -152,6 +170,18 @@ export const NAV_BY_ROLE: Record<Role, NavGroup[]> = {
           icon: Shuffle,
           ready: true,
         },
+        {
+          href: '/admin/semesters',
+          label: 'Đợt đăng ký',
+          icon: CalendarRange,
+          ready: true,
+        },
+        {
+          href: '/admin/students',
+          label: 'SV đủ điều kiện',
+          icon: BookUser,
+          ready: true,
+        },
       ],
     },
     {
@@ -167,6 +197,12 @@ export const NAV_BY_ROLE: Record<Role, NavGroup[]> = {
           href: '/lecturer/groups',
           label: 'Nhóm hướng dẫn',
           icon: Users,
+          ready: true,
+        },
+        {
+          href: '/lecturer/outlines',
+          label: 'Bài nộp',
+          icon: FileCheck2,
           ready: true,
         },
         {
@@ -311,7 +347,7 @@ const TITLE_BY_PREFIX: { prefix: string; label: string }[] = [
   // "/lecturers" (the list) and "/lecturers/42" (one person) both say
   // "Giảng viên" because the sub-page is the person, not a new section.
   { prefix: '/lecturers', label: 'Giảng viên' },
-  { prefix: '/lecturer/outlines', label: 'Đề cương M03' },
+  { prefix: '/lecturer/outlines', label: 'Bài nộp' },
   { prefix: '/admin/topics', label: 'Chi tiết đề tài' },
 ];
 

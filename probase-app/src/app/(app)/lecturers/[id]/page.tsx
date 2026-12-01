@@ -744,7 +744,9 @@ function CurrentTopicRow({
 
       <TableCell className="px-3 py-3.5 text-center whitespace-nowrap">
         {isStudent && topic.status === 'OPEN' ? (
-          isTaken || isHeldForOther ? (
+          topic.isMyGroup ? (
+            <StatusPill label="Nhóm của bạn" tone="active" />
+          ) : isTaken || isHeldForOther ? (
             <StatusPill label="Đã có nhóm" tone="idle" />
           ) : (
             <StatusPill label="Còn trống" tone="success" />
@@ -761,8 +763,9 @@ function CurrentTopicRow({
         <div className="flex items-center justify-end gap-2">
           {isStudent &&
             topic.status === 'OPEN' &&
+            !isTaken &&
             !isHeldForOther &&
-            (topic.canRegister || topic.canJoin) && (
+            topic.canRegister && (
               <TopicRegisterButton topic={topic} idle={null} />
             )}
           <Button

@@ -19,6 +19,7 @@ import { recordAudit } from '../../core/audit/audit-entry';
 import { buildRoundOpenedNotices } from '../../core/notifications/notification-templates';
 import { NotificationsService } from '../../core/notifications/notifications.service';
 import { PrismaService } from '../../core/prisma/prisma.service';
+import { SystemPermission } from '../permissions/permissions.constants';
 import { RoundPhaseService } from '../rounds/round-phase.service';
 import { RoundsService } from '../rounds/rounds.service';
 import { CloneTopicDto } from './dto/clone-topic.dto';
@@ -67,6 +68,8 @@ const LIST_SELECT = {
   status: true,
   majorId: true,
   major: { select: { id: true, name: true, code: true } },
+  categoryId: true,
+  category: { select: { id: true, name: true, code: true } },
   departmentFeedback: true,
   departmentReviewer: {
     select: { id: true, fullName: true, academicTitle: true },
@@ -181,13 +184,6 @@ function withActiveGroup<T extends TopicWithGroups>(
   const full = occupied >= topic.maxStudents;
   const holding = group.holdUntil !== null && group.holdUntil > new Date();
 
-  // Seats above the declared size were never the leader's to keep, so a group of
-  // two on a topic for three does not get to sit on the third place.
-  const held =
-    holding && group.declaredSize
-      ? Math.max(0, Math.min(group.declaredSize, topic.maxStudents) - occupied)
-      : 0;
-
   return {
     ...rest,
     ...placement,
@@ -202,11 +198,7 @@ function withActiveGroup<T extends TopicWithGroups>(
     occupiedSeats: occupied,
     isFull: full,
     canRegister: false,
-    canJoin:
-      allowed &&
-      !full &&
-      group.openForJoin &&
-      topic.maxStudents - occupied - held > 0,
+    canJoin: false,
     eligibleForMe,
     alreadyInAGroup,
     fromProposal,
@@ -219,6 +211,7 @@ const DETAIL_INCLUDE = {
   semester: { select: { id: true, name: true, code: true } },
   round: ROUND_SELECT,
   major: { select: { id: true, name: true, code: true } },
+  category: { select: { id: true, name: true, code: true } },
   departmentReviewer: {
     select: { id: true, fullName: true, academicTitle: true },
   },
@@ -291,6 +284,10 @@ export class TopicsService {
       } else {
         where.majorId = query.majorId;
       }
+    }
+
+    if (query.categoryId) {
+      where.categoryId = query.categoryId;
     }
 
     if (andConditions.length > 0) {
@@ -651,6 +648,7 @@ export class TopicsService {
         roundId: round.id,
         lecturerId: lecturerProfile.id,
         majorId: targetMajorId,
+        categoryId: source.categoryId,
         maxStudents: targetMaxStudents,
         status: TopicStatus.DRAFT,
       },
@@ -1032,14 +1030,16 @@ export class TopicsService {
       customPermissions?: Array<{ permission: string }>;
     },
   ) {
-    const hasCustomPerm =
-      user.customPermissions?.some(
-        (cp) => cp.permission === 'TOPIC_REVIEW_DEPT',
-      ) ?? false;
+    const hasDeptReviewPerm =
+      user.customPermissions !== undefined
+        ? user.customPermissions.some(
+            (cp) =>
+              cp.permission === (SystemPermission.TOPIC_REVIEW_DEPT as string),
+          )
+        : (user.lecturerProfile?.isHeadOfDepartment ?? false);
     const isHead =
       user.role === Role.ADMIN ||
-      (isLecturerRole(user.role) &&
-        ((user.lecturerProfile?.isHeadOfDepartment ?? false) || hasCustomPerm));
+      (isLecturerRole(user.role) && hasDeptReviewPerm);
     if (!isHead) {
       throw new ForbiddenException(
         'Bạn không có quyền thẩm định đề tài cấp Bộ môn.',
@@ -1151,8 +1151,8 @@ export class TopicsService {
     return { updated: ids.length };
   }
 
-  async open(id: number, userId: number, role: Role) {
-    const topic = await this.requireOwnTopic(id, userId, role);
+  async open(id: number, userId: number) {
+    const topic = await this.requireTopic(id);
 
     if (topic.status !== TopicStatus.APPROVED) {
       throw new ConflictException(
@@ -1191,8 +1191,8 @@ export class TopicsService {
     return opened;
   }
 
-  async close(id: number, userId: number, role: Role) {
-    const topic = await this.requireOwnTopic(id, userId, role);
+  async close(id: number) {
+    const topic = await this.requireTopic(id);
 
     if (topic.status !== TopicStatus.OPEN) {
       throw new ConflictException(
@@ -1402,14 +1402,16 @@ export class TopicsService {
       customPermissions?: Array<{ permission: string }>;
     },
   ) {
-    const hasCustomPerm =
-      user.customPermissions?.some(
-        (cp) => cp.permission === 'TOPIC_REVIEW_DEPT',
-      ) ?? false;
+    const hasDeptReviewPerm =
+      user.customPermissions !== undefined
+        ? user.customPermissions.some(
+            (cp) =>
+              cp.permission === (SystemPermission.TOPIC_REVIEW_DEPT as string),
+          )
+        : (user.lecturerProfile?.isHeadOfDepartment ?? false);
     const isHead =
       user.role === Role.ADMIN ||
-      (isLecturerRole(user.role) &&
-        ((user.lecturerProfile?.isHeadOfDepartment ?? false) || hasCustomPerm));
+      (isLecturerRole(user.role) && hasDeptReviewPerm);
     if (!isHead) {
       throw new ForbiddenException(
         'Bạn không có quyền thẩm định đề tài cấp Bộ môn.',

@@ -11,6 +11,8 @@ import type {
   RoundPlanInput,
   Semester,
   SubmissionRequirement,
+  TopicCategory,
+  TopicCategoryDetail,
 } from '@/lib/api/types';
 
 const MASTER_DATA_STALE_TIME = 30 * 60_000;
@@ -289,6 +291,57 @@ export function useProjectTypeDetails() {
     queryKey: ['project-types'],
     queryFn: () => api<ProjectTypeDetail[]>('/project-types'),
     staleTime: MASTER_DATA_STALE_TIME,
+  });
+}
+
+export function useTopicCategories() {
+  return useQuery({
+    queryKey: ['topic-categories'],
+    queryFn: () => api<TopicCategory[]>('/topic-categories'),
+    staleTime: MASTER_DATA_STALE_TIME,
+  });
+}
+
+export function useTopicCategoryDetails() {
+  return useQuery({
+    queryKey: ['topic-categories'],
+    queryFn: () => api<TopicCategoryDetail[]>('/topic-categories'),
+    staleTime: MASTER_DATA_STALE_TIME,
+  });
+}
+
+export function useCreateTopicCategory() {
+  const invalidate = useInvalidate(['topic-categories']);
+
+  return useMutation({
+    mutationFn: (input: CatalogueInput) =>
+      api<TopicCategory>('/topic-categories', { method: 'POST', body: input }),
+    onSuccess: invalidate,
+  });
+}
+
+export function useUpdateTopicCategory() {
+  const invalidate = useInvalidate(['topic-categories']);
+
+  return useMutation({
+    mutationFn: ({ id, ...patch }: Partial<CatalogueInput> & { id: number }) =>
+      api<TopicCategory>(`/topic-categories/${id}`, {
+        method: 'PATCH',
+        body: patch,
+      }),
+    onSuccess: invalidate,
+  });
+}
+
+export function useDeleteTopicCategory() {
+  const invalidate = useInvalidate(['topic-categories']);
+
+  return useMutation({
+    mutationFn: (id: number) =>
+      api<{ message: string }>(`/topic-categories/${id}`, {
+        method: 'DELETE',
+      }),
+    onSuccess: invalidate,
   });
 }
 

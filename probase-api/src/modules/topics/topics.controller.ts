@@ -65,7 +65,10 @@ export class TopicsController {
 
   // Literal routes must be declared before wildcard :id routes so NestJS does
   // not treat 'export' as an id parameter.
-  @Roles('ADMIN', 'GVCN')
+  @RequirePermissions(
+    SystemPermission.TOPIC_REGISTRY,
+    SystemPermission.TOPIC_SIGN_OFF,
+  )
   @Throttle(TOPIC_EXPORT_RATE_LIMIT)
   @Get('export')
   async export(
@@ -116,21 +119,13 @@ export class TopicsController {
 
   // Literal routes must be declared before wildcard :id routes so NestJS does
   // not swallow 'bulk-open' as a param value and send it to ParseIntPipe.
-  @Roles('ADMIN', 'GVCN')
-  @RequirePermissions(
-    SystemPermission.TOPIC_SIGN_OFF,
-    SystemPermission.TOPIC_REGISTRY,
-  )
+  @RequirePermissions(SystemPermission.TOPIC_SIGN_OFF)
   @Patch('bulk-open')
   bulkOpen(@Body() dto: BulkOpenTopicsDto, @GetUser('id') userId: number) {
     return this.topicsService.bulkOpen(dto.semesterId, userId, dto.topicIds);
   }
 
-  @Roles('ADMIN', 'GVCN')
-  @RequirePermissions(
-    SystemPermission.TOPIC_SIGN_OFF,
-    SystemPermission.TOPIC_REGISTRY,
-  )
+  @RequirePermissions(SystemPermission.TOPIC_SIGN_OFF)
   @Patch('bulk-close')
   bulkClose(@Body() dto: BulkTopicIdsDto, @GetUser('id') userId: number) {
     return this.topicsService.bulkClose(dto.topicIds, userId);
@@ -192,14 +187,10 @@ export class TopicsController {
     return this.topicsService.remove(id, userId, role);
   }
 
-  @Roles('ADMIN', 'GVCN')
+  @RequirePermissions(SystemPermission.TOPIC_SIGN_OFF)
   @Patch(':id/open')
-  open(
-    @Param('id', ParseIntPipe) id: number,
-    @GetUser('id') userId: number,
-    @GetUser('role') role: Role,
-  ) {
-    return this.topicsService.open(id, userId, role);
+  open(@Param('id', ParseIntPipe) id: number, @GetUser('id') userId: number) {
+    return this.topicsService.open(id, userId);
   }
 
   @Roles('LECTURER')
@@ -218,14 +209,10 @@ export class TopicsController {
     return this.topicsService.withdraw(id, userId, role);
   }
 
-  @Roles('ADMIN', 'GVCN')
+  @RequirePermissions(SystemPermission.TOPIC_SIGN_OFF)
   @Patch(':id/close')
-  close(
-    @Param('id', ParseIntPipe) id: number,
-    @GetUser('id') userId: number,
-    @GetUser('role') role: Role,
-  ) {
-    return this.topicsService.close(id, userId, role);
+  close(@Param('id', ParseIntPipe) id: number) {
+    return this.topicsService.close(id);
   }
 
   @RequirePermissions(SystemPermission.TOPIC_REVIEW_DEPT)

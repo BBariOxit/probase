@@ -21,13 +21,7 @@ function describe(
 
   if (topic.canRegister) return { label: 'Còn trống', tone: 'success' };
 
-  if (topic.canJoin) {
-    const free = topic.maxStudents - topic.occupiedSeats;
-    return {
-      label: `${topic.occupiedSeats}/${topic.maxStudents} · còn ${free} chỗ`,
-      tone: 'active',
-    };
-  }
+  if (topic.isMyGroup) return { label: 'Nhóm của bạn', tone: 'active' };
 
   if (topic.isFull) {
     return {
@@ -35,8 +29,6 @@ function describe(
       tone: 'idle',
     };
   }
-
-  if (topic.isMyGroup) return { label: 'Nhóm của bạn', tone: 'active' };
 
   if (topic.activeGroup) return { label: 'Đã có nhóm', tone: 'idle' };
 

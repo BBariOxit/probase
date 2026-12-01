@@ -43,6 +43,8 @@ const PROPOSAL_SELECT = {
   updatedAt: true,
   semester: { select: { id: true, name: true, code: true } },
   projectType: { select: { id: true, name: true, code: true } },
+  categoryId: true,
+  category: { select: { id: true, name: true, code: true } },
   student: {
     select: {
       id: true,
@@ -398,6 +400,7 @@ export class ProposalsService {
           roundId: round.id,
           lecturerId: lecturer.id,
           majorId: proposal.student.majorId ?? lecturer.majorId ?? null,
+          categoryId: proposal.categoryId ?? null,
           sourceProposalId: proposal.id,
           title: officialTitle,
           description: proposal.description,

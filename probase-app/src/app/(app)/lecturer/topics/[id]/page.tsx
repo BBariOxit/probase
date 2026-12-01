@@ -137,6 +137,7 @@ function LecturerTopicDetailContent({ topicId }: { topicId: number }) {
   ) {
     await update.mutateAsync({
       projectTypeId: values.projectTypeId,
+      categoryId: values.categoryId ?? null,
       title: values.title,
       description: values.description,
       expectedOutcomes: values.expectedOutcomes,
@@ -221,6 +222,7 @@ function LecturerTopicDetailContent({ topicId }: { topicId: number }) {
             defaultValues={{
               semesterId: topic.semesterId,
               projectTypeId: topic.projectTypeId,
+              categoryId: topic.categoryId ?? undefined,
               title: topic.title,
               description: topic.description,
               expectedOutcomes: topic.expectedOutcomes,

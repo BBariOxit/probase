@@ -10,9 +10,9 @@ import {
   FileText,
   GraduationCap,
   ImageIcon,
-  Layers,
   MessageSquareText,
   Pencil,
+  Tags,
   Target,
   Users,
 } from 'lucide-react';
@@ -74,7 +74,9 @@ export function TopicDetailView({
   const canStudentRegister =
     isStudent &&
     !topic.alreadyInAGroup &&
-    (topic.canRegister || topic.canJoin);
+    !topic.activeGroup &&
+    topic.status === 'OPEN' &&
+    topic.canRegister;
 
   const attachments: Array<ProposalAttachment & { name?: string }> =
     topic.attachments || topic.sourceProposal?.attachments || [];
@@ -100,7 +102,7 @@ export function TopicDetailView({
           </h1>
         </div>
 
-        {/* Thông tin metadata (GVHD, Loại đồ án, Số lượng SV) */}
+        {/* Thông tin metadata (GVHD, Loại đề tài, Số lượng SV) */}
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1 text-sm text-slate-600 dark:text-neutral-400">
           <div className="inline-flex items-center gap-1.5">
             <GraduationCap className="size-4 text-muted-foreground/80 shrink-0" />
@@ -117,12 +119,15 @@ export function TopicDetailView({
             </Link>
           </div>
 
-          <span className="text-muted-foreground/30">•</span>
-
-          <div className="inline-flex items-center gap-1.5">
-            <Layers className="size-4 text-muted-foreground/80 shrink-0" />
-            <span>{topic.projectType.name}</span>
-          </div>
+          {topic.category && (
+            <>
+              <span className="text-muted-foreground/30">•</span>
+              <div className="inline-flex items-center gap-1.5">
+                <Tags className="size-4 text-muted-foreground/80 shrink-0" />
+                <span>{topic.category.name}</span>
+              </div>
+            </>
+          )}
 
           <span className="text-muted-foreground/30">•</span>
 
@@ -314,7 +319,7 @@ export function TopicDetailView({
                   topic={topic}
                   size="default"
                   buttonClassName="h-10 px-6 text-sm bg-primary text-white hover:bg-primary/90 font-semibold rounded-lg shadow-sm cursor-pointer gap-2"
-                  label={topic.canRegister ? 'Đăng ký đề tài' : 'Tham gia nhóm'}
+                  label="Đăng ký đề tài"
                 />
               )}
 
@@ -335,17 +340,19 @@ export function TopicDetailView({
                 </span>
               )}
 
-              {!topic.alreadyInAGroup &&
-                !topic.canRegister &&
-                !topic.canJoin && (
-                  <span className="text-xs text-muted-foreground bg-slate-100 dark:bg-neutral-800 px-3 py-1.5 rounded-md border border-slate-200 dark:border-neutral-700">
-                    {topic.isFull
-                      ? `Đề tài đã đủ ${topic.occupiedSeats}/${topic.maxStudents} SV`
-                      : !topic.isRegistrationOpen
-                        ? 'Chưa mở thời hạn đăng ký'
-                        : 'Không đủ điều kiện đăng ký'}
-                  </span>
-                )}
+              {!topic.alreadyInAGroup && !canStudentRegister && (
+                <span className="text-xs text-muted-foreground bg-slate-100 dark:bg-neutral-800 px-3 py-1.5 rounded-md border border-slate-200 dark:border-neutral-700">
+                  {topic.isFull
+                    ? `Đề tài đã đủ ${topic.occupiedSeats}/${topic.maxStudents} SV`
+                    : topic.activeGroup
+                      ? 'Đề tài đã có nhóm đăng ký'
+                      : topic.fromProposal && topic.proposedByMe === false
+                        ? 'Đề tài do sinh viên khác đề xuất'
+                        : !topic.isRegistrationOpen
+                          ? 'Chưa mở thời hạn đăng ký'
+                          : 'Không đủ điều kiện đăng ký'}
+                </span>
+              )}
             </>
           )}
 
