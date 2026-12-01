@@ -443,14 +443,6 @@ function Desk({
                             {topic.major.code}
                           </Badge>
                         )}
-                        {topic.existingMembers.length > 0 && (
-                          <span className="truncate">
-                            Đã có:{' '}
-                            {topic.existingMembers
-                              .map((m) => m.fullName)
-                              .join(', ')}
-                          </span>
-                        )}
                         {selectedCount > 0 && enoughSeats && !majorFits && (
                           <span className="text-amber-600 dark:text-amber-400 font-medium">
                             · Khác chuyên ngành
