@@ -352,6 +352,7 @@ export default function AdminOutlinesPage() {
       rows,
     );
     toast.success(`Đã xuất ${selectedItems.length} nhóm đã chọn.`);
+    setSelectedById({});
   }
 
   async function handleDownloadSingle(group: LecturerGroupOutlineItem) {
@@ -379,6 +380,7 @@ export default function AdminOutlinesPage() {
       toast.success(
         `Đã tải gói ${downloadableSelectedIds.length} bản scan (.zip).`,
       );
+      setSelectedById({});
     } catch (err) {
       toast.error(
         err instanceof Error ? err.message : 'Không thể tạo tệp ZIP.',

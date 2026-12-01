@@ -13,7 +13,6 @@ import {
   Lightbulb,
   ScrollText,
   Shuffle,
-  TrendingUp,
   UserCog,
   Users,
   type LucideIcon,
@@ -56,12 +55,6 @@ export const NAV_BY_ROLE: Record<Role, NavGroup[]> = {
           href: '/student/submissions',
           label: 'Bài nộp',
           icon: FileCheck2,
-          ready: true,
-        },
-        {
-          href: '/student/progress',
-          label: 'Tiến độ',
-          icon: TrendingUp,
           ready: true,
         },
         {

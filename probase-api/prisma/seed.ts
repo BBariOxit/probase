@@ -243,6 +243,183 @@ const DEMO_STUDENTS = [
     class: 'CTK48MMT',
     majorCode: 'MMT',
   },
+  // Bổ sung SV Đồ án chuyên ngành (CTK47 - Khóa 2023)
+  {
+    code: '2366005',
+    email: '2366005@dlu.edu.vn',
+    name: 'Nguyễn Minh Quân',
+    class: 'CTK47PM',
+    majorCode: 'KTPM',
+  },
+  {
+    code: '2366006',
+    email: '2366006@dlu.edu.vn',
+    name: 'Trần Ngọc Hân',
+    class: 'CTK47PM',
+    majorCode: 'KTPM',
+  },
+  {
+    code: '2366007',
+    email: '2366007@dlu.edu.vn',
+    name: 'Phạm Gia Khánh',
+    class: 'CTK47PM',
+    majorCode: 'KTPM',
+  },
+  {
+    code: '2366008',
+    email: '2366008@dlu.edu.vn',
+    name: 'Lê Bảo Trâm',
+    class: 'CTK47PM',
+    majorCode: 'KTPM',
+  },
+  {
+    code: '2366009',
+    email: '2366009@dlu.edu.vn',
+    name: 'Đỗ Anh Khoa',
+    class: 'CTK47PM',
+    majorCode: 'KTPM',
+  },
+  {
+    code: '2366010',
+    email: '2366010@dlu.edu.vn',
+    name: 'Vũ Thị Thu Hà',
+    class: 'CTK47PM',
+    majorCode: 'KTPM',
+  },
+  {
+    code: '2399005',
+    email: '2399005@dlu.edu.vn',
+    name: 'Lâm Tuấn Kiệt',
+    class: 'CTK47MMT',
+    majorCode: 'MMT',
+  },
+  {
+    code: '2399006',
+    email: '2399006@dlu.edu.vn',
+    name: 'Bùi Hải Yến',
+    class: 'CTK47MMT',
+    majorCode: 'MMT',
+  },
+  {
+    code: '2399007',
+    email: '2399007@dlu.edu.vn',
+    name: 'Ngô Thành Danh',
+    class: 'CTK47MMT',
+    majorCode: 'MMT',
+  },
+  {
+    code: '2399008',
+    email: '2399008@dlu.edu.vn',
+    name: 'Tạ Quang Minh',
+    class: 'CTK47MMT',
+    majorCode: 'MMT',
+  },
+  {
+    code: '2399009',
+    email: '2399009@dlu.edu.vn',
+    name: 'Đinh Thảo Nguyên',
+    class: 'CTK47MMT',
+    majorCode: 'MMT',
+  },
+  {
+    code: '2399010',
+    email: '2399010@dlu.edu.vn',
+    name: 'Cao Hữu Phước',
+    class: 'CTK47MMT',
+    majorCode: 'MMT',
+  },
+  // Bổ sung SV Đồ án cơ sở (CTK48 - Khóa 2024)
+  {
+    code: '2466004',
+    email: '2466004@dlu.edu.vn',
+    name: 'Phan Nhật Hào',
+    class: 'CTK48PM',
+    majorCode: 'KTPM',
+  },
+  {
+    code: '2466005',
+    email: '2466005@dlu.edu.vn',
+    name: 'Nguyễn Kiều My',
+    class: 'CTK48PM',
+    majorCode: 'KTPM',
+  },
+  {
+    code: '2466006',
+    email: '2466006@dlu.edu.vn',
+    name: 'Trương Vĩnh Phúc',
+    class: 'CTK48PM',
+    majorCode: 'KTPM',
+  },
+  {
+    code: '2466007',
+    email: '2466007@dlu.edu.vn',
+    name: 'Lý Hoài An',
+    class: 'CTK48PM',
+    majorCode: 'KTPM',
+  },
+  {
+    code: '2466008',
+    email: '2466008@dlu.edu.vn',
+    name: 'Hồ Thanh Bình',
+    class: 'CTK48PM',
+    majorCode: 'KTPM',
+  },
+  {
+    code: '2466009',
+    email: '2466009@dlu.edu.vn',
+    name: 'Đoàn Phương Nhi',
+    class: 'CTK48PM',
+    majorCode: 'KTPM',
+  },
+  {
+    code: '2466010',
+    email: '2466010@dlu.edu.vn',
+    name: 'Vương Chí Bảo',
+    class: 'CTK48PM',
+    majorCode: 'KTPM',
+  },
+  {
+    code: '2499004',
+    email: '2499004@dlu.edu.vn',
+    name: 'Mai Đức Trọng',
+    class: 'CTK48MMT',
+    majorCode: 'MMT',
+  },
+  {
+    code: '2499005',
+    email: '2499005@dlu.edu.vn',
+    name: 'Châu Thị Minh Thư',
+    class: 'CTK48MMT',
+    majorCode: 'MMT',
+  },
+  {
+    code: '2499006',
+    email: '2499006@dlu.edu.vn',
+    name: 'Kiều Xuân Trường',
+    class: 'CTK48MMT',
+    majorCode: 'MMT',
+  },
+  {
+    code: '2499007',
+    email: '2499007@dlu.edu.vn',
+    name: 'Thái Hoàng Phúc',
+    class: 'CTK48MMT',
+    majorCode: 'MMT',
+  },
+  {
+    code: '2499008',
+    email: '2499008@dlu.edu.vn',
+    name: 'Dương Khánh Ngọc',
+    class: 'CTK48MMT',
+    majorCode: 'MMT',
+  },
+  {
+    code: '2499009',
+    email: '2499009@dlu.edu.vn',
+    name: 'Tống Việt Hoàng',
+    class: 'CTK48MMT',
+    majorCode: 'MMT',
+  },
 ];
 
 async function main() {
@@ -398,8 +575,11 @@ async function main() {
 
   // 5. Seed Yêu cầu nộp bài (Submission Requirements)
   const datnRound = roundByCode.get('DATN');
+  const dacnRoundPre = roundByCode.get('DACN');
+  const dacsRoundPre = roundByCode.get('DACS');
+  await prisma.submission.deleteMany({});
+
   if (datnRound) {
-    await prisma.submission.deleteMany({});
     await prisma.submissionRequirement.deleteMany({ where: { roundId: datnRound.id } });
     const requirements = [
       {
@@ -446,6 +626,54 @@ async function main() {
       });
     }
     console.log(`[✓] 5. Yêu cầu nộp bài: Đã tạo ${requirements.length} mốc nộp bài cho Đợt Khóa luận tốt nghiệp`);
+  }
+
+  for (const [roundLabel, targetRound] of [
+    ['Đồ án chuyên ngành', dacnRoundPre],
+    ['Đồ án cơ sở', dacsRoundPre],
+  ] as const) {
+    if (!targetRound) continue;
+    await prisma.submissionRequirement.deleteMany({
+      where: { roundId: targetRound.id },
+    });
+    const projectReqs = [
+      {
+        name: 'Đề cương chi tiết (Mẫu M03)',
+        dueAt: daysFromNow(21),
+        sortOrder: 1,
+        isRequired: true,
+      },
+      {
+        name: 'Báo cáo Tiến độ 1 (Tuần 5)',
+        dueAt: daysFromNow(45),
+        sortOrder: 2,
+        isRequired: true,
+      },
+      {
+        name: 'Báo cáo Tiến độ 2 (Tuần 9)',
+        dueAt: daysFromNow(75),
+        sortOrder: 3,
+        isRequired: true,
+      },
+      {
+        name: 'Báo cáo Tổng kết & Mã nguồn',
+        dueAt: daysFromNow(90),
+        sortOrder: 4,
+        isRequired: true,
+      },
+    ];
+    for (const req of projectReqs) {
+      await prisma.submissionRequirement.create({
+        data: {
+          roundId: targetRound.id,
+          name: req.name,
+          dueAt: req.dueAt,
+          sortOrder: req.sortOrder,
+          isRequired: req.isRequired,
+        },
+      });
+    }
+    console.log(`[✓] 5b. Yêu cầu nộp bài: Đã tạo ${projectReqs.length} mốc nộp bài cho Đợt ${roundLabel}`);
   }
 
   // 6. Seed Giảng viên & Cán bộ Khoa CNTT - DLU
@@ -879,6 +1107,252 @@ async function main() {
       departmentReviewerId: abProfile.id,
       departmentFeedback:
         'Phạm vi quá rộng so với khối lượng Đồ án cơ sở năm 2; đề nghị tách nhỏ và thu hẹp bài toán cốt lõi.',
+    },
+    // ── Bổ sung đề tài Đồ án chuyên ngành (DACN - CTK47) ──
+    {
+      title: 'Hệ thống Gợi ý Lộ trình Học phần Tín chỉ và Cảnh báo Trễ tiến độ Sinh viên',
+      titleEn: 'Credit-based Course Roadmap Recommendation and Academic Delay Alert System',
+      description:
+        'Sinh viên hệ tín chỉ thường gặp khó khăn khi sắp xếp thứ tự học phần tiên quyết và cân đối số tín chỉ mỗi học kỳ. Đề tài xây dựng hệ thống phân tích bảng điểm cá nhân, kiểm tra điều kiện môn tiên quyết tự động và gợi ý lộ trình đăng ký học phần tối ưu để ra trường đúng hạn.',
+      objectives:
+        '- Mô hình hóa đồ thị môn học tiên quyết (DAG) của chương trình đào tạo Khoa CNTT.\n- Xây dựng công cụ mô phỏng kế hoạch học tập từng học kỳ và cảnh báo sớm nguy cơ trễ tiến độ.',
+      expectedOutcomes:
+        '- Ứng dụng web cho sinh viên lập kế hoạch tín chỉ và dashboard theo dõi cho cố vấn học tập.\n- Bộ API kiểm tra ràng buộc môn tiên quyết đạt độ chính xác 100%.',
+      techStack: 'Next.js, NestJS, TypeScript, PostgreSQL, Prisma, TailwindCSS',
+      lecturerId: abProfile.id,
+      majorId: majorIdByCode.get('KTPM'),
+      roundId: dacnRound?.id ?? datnRound.id,
+      maxStudents: 2,
+      status: 'OPEN' as const,
+    },
+    {
+      title: 'Ứng dụng Nhận diện Biển số xe và Quản lý Bãi đỗ xe Thông minh tại Khuôn viên Đại học',
+      titleEn: 'Smart Campus Parking Management with Automatic License Plate Recognition',
+      description:
+        'Xây dựng giải pháp kiểm soát xe ra vào bãi đỗ tự động cho sinh viên và giảng viên sử dụng camera IP kết hợp mô hình phát hiện biển số YOLOv8 và nhận dạng ký tự tiếng Việt PaddleOCR, giúp giảm ùn tắc giờ cao điểm đầu buổi học.',
+      objectives:
+        '- Huấn luyện và tối ưu pipeline nhận diện biển số xe máy/ô tô Việt Nam (1 dòng & 2 dòng) dưới điều kiện ánh sáng ngoài trời.\n- Xây dựng web quản lý lượt xe ra vào, thống kê chỗ trống theo bãi và đối soát vé tháng sinh viên.',
+      expectedOutcomes:
+        '- Pipeline nhận diện biển số đạt độ chính xác > 95% trên tập video thử nghiệm.\n- Hệ thống quản lý bãi xe thời gian thực chạy trên FastAPI và React.',
+      techStack: 'Python, YOLOv8, PaddleOCR, OpenCV, FastAPI, React, PostgreSQL',
+      lecturerId: lnProfile.id,
+      majorId: majorIdByCode.get('KTPM'),
+      roundId: dacnRound?.id ?? datnRound.id,
+      maxStudents: 2,
+      status: 'OPEN' as const,
+    },
+    {
+      title: 'Nền tảng Thi Trắc nghiệm Trực tuyến Chống Gian lận Tích hợp Giám sát Tab & Webcam',
+      titleEn: 'Anti-Cheating Online Examination Platform with Tab & Webcam Monitoring',
+      description:
+        'Phát triển hệ thống thi trắc nghiệm nội bộ Khoa CNTT hỗ trợ trộn đề ngẫu nhiên theo ma trận độ khó, tự động lưu bài làm mỗi 10 giây, phát hiện chuyển tab/mất kết nối và chụp ảnh giám sát định kỳ qua webcam có mã hóa.',
+      objectives:
+        '- Đảm bảo tính nhất quán và chống mất dữ liệu khi sinh viên rớt mạng giữa giờ thi.\n- Xây dựng nhật ký giám sát bất thường (rời màn hình, mở cửa sổ phụ) cho giảng viên coi thi.',
+      expectedOutcomes:
+        '- Hệ thống thi trực tuyến chịu tải đồng thời 200 thí sinh.\n- Chức năng xuất bảng điểm Excel và biên bản nhật ký phòng thi.',
+      techStack: 'Next.js, NestJS, Redis, WebSocket, PostgreSQL, Docker',
+      lecturerId: cnProfile?.id ?? pbProfile.id,
+      majorId: majorIdByCode.get('KTPM'),
+      roundId: dacnRound?.id ?? datnRound.id,
+      maxStudents: 2,
+      status: 'OPEN' as const,
+    },
+    {
+      title: 'Hệ thống Giám sát Tài nguyên Cụm Server Phòng Lab bằng Prometheus, Grafana và Cảnh báo Telegram',
+      titleEn: 'Lab Server Cluster Monitoring with Prometheus, Grafana and Telegram Alerting',
+      description:
+        'Triển khai hệ thống giám sát tập trung CPU, RAM, Disk I/O, băng thông mạng và trạng thái container trên các máy chủ thực hành Khoa CNTT, tự động gửi cảnh báo tức thời về nhóm Telegram kỹ thuật khi vượt ngưỡng.',
+      objectives:
+        '- Thiết lập Node Exporter và cAdvisor trên toàn bộ node máy chủ Linux.\n- Cấu hình Alertmanager phân loại mức độ cảnh báo Warning/Critical và dashboard Grafana trực quan.',
+      expectedOutcomes:
+        '- Hệ thống monitoring hoàn chỉnh đóng gói bằng Docker Compose.\n- Bộ template dashboard và quy trình xử lý sự cố quá tải phòng lab.',
+      techStack: 'Prometheus, Grafana, Alertmanager, Docker, Linux, Telegram Bot API',
+      lecturerId: cnMmtProfile?.id ?? cdProfile.id,
+      majorId: majorIdByCode.get('MMT'),
+      roundId: dacnRound?.id ?? datnRound.id,
+      maxStudents: 2,
+      status: 'OPEN' as const,
+    },
+    {
+      title: 'Xây dựng Hệ thống Phát hiện và Ngăn chặn Tấn công Web với Nginx và ModSecurity WAF',
+      titleEn: 'Web Application Firewall Deployment with Nginx and OWASP ModSecurity CRS',
+      description:
+        'Nghiên cứu triển khai tường lửa ứng dụng web (WAF) đứng trước hệ thống web dịch vụ bằng Nginx kết hợp bộ quy tắc OWASP Core Rule Set, phát hiện và chặn SQL Injection, XSS, LFI và tấn công vét cạn mật khẩu.',
+      objectives:
+        '- Cấu hình Nginx Reverse Proxy tích hợp ModSecurity v3 và tinh chỉnh rule giảm cảnh báo giả.\n- Tích hợp Fail2ban và Elastic/Kibana để trực quan hóa nhật ký tấn công theo thời gian thực.',
+      expectedOutcomes:
+        '- Mô hình demo web có lỗ hổng và lớp bảo vệ WAF chặn thành công các kịch bản tấn công OWASP Top 10.\n- Báo cáo đánh giá hiệu năng độ trễ trước và sau khi bật WAF.',
+      techStack: 'Nginx, ModSecurity, OWASP CRS, Fail2ban, Docker, ELK Stack, Linux',
+      lecturerId: cdProfile.id,
+      majorId: majorIdByCode.get('MMT'),
+      roundId: dacnRound?.id ?? datnRound.id,
+      maxStudents: 2,
+      status: 'OPEN' as const,
+    },
+    {
+      title: 'Hệ thống Đặt lịch Khám và Quản lý Hồ sơ Sức khỏe Sinh viên Trạm Y tế Trường',
+      titleEn: 'Campus Clinic Appointment Scheduling and Student Health Record System',
+      description:
+        'Xây dựng cổng thông tin cho phép sinh viên đặt lịch khám định kỳ tại Trạm Y tế trường, tra cứu kết quả khám sức khỏe đầu khóa và hỗ trợ cán bộ y tế quản lý tồn kho thuốc cơ bản.',
+      objectives:
+        '- Số hóa phiếu khám sức khỏe sinh viên và lịch sử cấp phát thuốc.\n- Xây dựng chức năng nhắc lịch hẹn và thống kê tình hình sức khỏe theo khóa.',
+      expectedOutcomes:
+        '- Ứng dụng web hoàn chỉnh cho sinh viên và nhân viên y tế.\n- Tài liệu phân tích thiết kế và kiểm thử các luồng nghiệp vụ chính.',
+      techStack: 'React, TypeScript, NestJS, PostgreSQL, TailwindCSS',
+      lecturerId: abProfile.id,
+      majorId: majorIdByCode.get('KTPM'),
+      roundId: dacnRound?.id ?? datnRound.id,
+      maxStudents: 2,
+      status: 'APPROVED' as const,
+      departmentReviewerId: abProfile.id,
+      departmentFeedback: 'Đề tài phù hợp khối lượng ĐACN, có thể mở đăng ký.',
+    },
+    {
+      title: 'Triển khai Hạ tầng Mạng SD-WAN Mã nguồn mở Kết nối Các Cơ sở Đào tạo',
+      titleEn: 'Open-source SD-WAN Infrastructure Connecting Multi-campus University Sites',
+      description:
+        'Nghiên cứu giải pháp SD-WAN mã nguồn mở định tuyến thông minh qua nhiều đường truyền WAN dự phòng giữa các điểm mạng phòng lab, đảm bảo failover tự động khi đứt cáp.',
+      objectives:
+        '- Mô phỏng 3 site mạng kết nối qua WireGuard/FRR BGP.\n- Đo lường thời gian chuyển mạch dự phòng (failover) và tối ưu băng thông.',
+      expectedOutcomes:
+        '- Mô hình lab SD-WAN chạy trên GNS3/KVM.\n- Tài liệu hướng dẫn cấu hình và kịch bản kiểm thử.',
+      techStack: 'WireGuard, FRRouting, BGP, OpenWRT, Linux Networking, GNS3',
+      lecturerId: cnMmtProfile?.id ?? cdProfile.id,
+      majorId: majorIdByCode.get('MMT'),
+      roundId: dacnRound?.id ?? datnRound.id,
+      maxStudents: 2,
+      status: 'DRAFT' as const,
+    },
+    // ── Bổ sung đề tài Đồ án cơ sở (DACS - CTK48) ──
+    {
+      title: 'Website Quản lý Chi tiêu Cá nhân và Lập Kế hoạch Tiết kiệm cho Sinh viên',
+      titleEn: 'Personal Expense Tracking and Savings Planner Web App for Students',
+      description:
+        'Giúp sinh viên năm nhất, năm hai ghi chép thu chi hằng ngày (tiền trọ, ăn uống, học liệu), đặt hạn mức ngân sách theo tháng và trực quan hóa thói quen tiêu dùng qua biểu đồ.',
+      objectives:
+        '- Thiết kế CSDL quản lý ví, danh mục thu chi và mục tiêu tiết kiệm.\n- Xây dựng giao diện nhập liệu nhanh trên điện thoại & web, cảnh báo khi chi vượt ngưỡng.',
+      expectedOutcomes:
+        '- Ứng dụng web đầy đủ CRUD, bộ lọc theo tháng/danh mục và biểu đồ thống kê.\n- Xuất báo cáo chi tiêu CSV/Excel cá nhân.',
+      techStack: 'React, TypeScript, Node.js, Express, PostgreSQL, Chart.js',
+      lecturerId: pbProfile.id,
+      majorId: majorIdByCode.get('KTPM'),
+      roundId: dacsRound?.id ?? datnRound.id,
+      maxStudents: 2,
+      status: 'OPEN' as const,
+    },
+    {
+      title: 'Ứng dụng Web Quản lý Quán Cà phê và Gọi món Tại bàn bằng Mã QR',
+      titleEn: 'QR Code Table Ordering and Cafe Management Web Application',
+      description:
+        'Xây dựng hệ thống cho phép khách quét mã QR tại bàn để xem thực đơn và gửi đơn trực tiếp xuống quầy pha chế theo thời gian thực, hỗ trợ thu ngân tách/gộp bàn và chốt ca doanh thu.',
+      objectives:
+        '- Thiết kế mô hình dữ liệu thực đơn, bàn, hóa đơn và công thức nguyên liệu cơ bản.\n- Cập nhật trạng thái món (Đang pha / Hoàn thành) tức thì giữa khách và nhân viên.',
+      expectedOutcomes:
+        '- Giao diện gọi món mobile-friendly qua QR và trang quản trị cho chủ quán.\n- Chức năng in hóa đơn PDF và thống kê món bán chạy.',
+      techStack: 'React, TailwindCSS, Node.js, Prisma, PostgreSQL, Socket.IO',
+      lecturerId: lnProfile.id,
+      majorId: majorIdByCode.get('KTPM'),
+      roundId: dacsRound?.id ?? datnRound.id,
+      maxStudents: 2,
+      status: 'OPEN' as const,
+    },
+    {
+      title: 'Hệ thống Quản lý Ký túc xá Sinh viên: Phân phòng, Điện nước và Phản ánh Sự cố',
+      titleEn: 'Student Dormitory Management System: Room Allocation, Utilities and Maintenance',
+      description:
+        'Số hóa quy trình đăng ký nội trú ký túc xá, xếp giường theo phòng nam/nữ, ghi chỉ số điện nước hằng tháng và tiếp nhận yêu cầu sửa chữa cơ sở vật chất từ sinh viên.',
+      objectives:
+        '- Phân quyền rõ ràng giữa Ban quản lý KTX và sinh viên nội trú.\n- Tự động tính hóa đơn điện nước chia đều theo số thành viên trong phòng.',
+      expectedOutcomes:
+        '- Website quản lý phòng ở, hợp đồng nội trú và theo dõi trạng thái xử lý sự cố.\n- Báo cáo thống kê công suất phòng trống theo từng dãy nhà.',
+      techStack: 'Next.js, NestJS, TypeScript, PostgreSQL, TailwindCSS',
+      lecturerId: abProfile.id,
+      majorId: majorIdByCode.get('KTPM'),
+      roundId: dacsRound?.id ?? datnRound.id,
+      maxStudents: 2,
+      status: 'OPEN' as const,
+    },
+    {
+      title: 'Ứng dụng Flashcard Học Từ vựng Chuyên ngành CNTT theo Phương pháp Lặp lại Ngắt quãng',
+      titleEn: 'Spaced Repetition IT Vocabulary Flashcard Web Application',
+      description:
+        'Xây dựng công cụ học từ vựng và thuật ngữ chuyên ngành CNTT bằng thẻ Flashcard áp dụng thuật toán SM-2 (Spaced Repetition) giúp sinh viên năm 2 tăng khả năng đọc hiểu tài liệu tiếng Anh kỹ thuật.',
+      objectives:
+        '- Cài đặt thuật toán lập lịch ôn tập SM-2 theo mức độ ghi nhớ của người học.\n- Hỗ trợ tạo bộ thẻ chia sẻ công khai và chế độ kiểm tra trắc nghiệm nhanh.',
+      expectedOutcomes:
+        '- Ứng dụng web nhẹ, mượt, hỗ trợ phím tắt ôn tập nhanh.\n- Bộ dữ liệu mẫu 500+ thuật ngữ CNTT chia theo chủ đề Cấu trúc dữ liệu, Mạng, CSDL.',
+      techStack: 'React, Vite, TypeScript, Node.js, PostgreSQL, TailwindCSS',
+      lecturerId: cnProfile?.id ?? pbProfile.id,
+      majorId: majorIdByCode.get('KTPM'),
+      roundId: dacsRound?.id ?? datnRound.id,
+      maxStudents: 2,
+      status: 'OPEN' as const,
+    },
+    {
+      title: 'Xây dựng Mô hình Mạng Nội bộ Doanh nghiệp Vừa và Nhỏ với VLAN, DHCP, DNS và Firewall trên GNS3',
+      titleEn: 'SME Campus Network Design with VLAN, DHCP, DNS and Firewall on GNS3',
+      description:
+        'Thiết kế và mô phỏng hoàn chỉnh hạ tầng mạng doanh nghiệp gồm nhiều phòng ban tách biệt bằng VLAN (Kỹ thuật, Kế toán, Khách, Server DMZ), định tuyến Inter-VLAN, cấp phát IP động và lọc lưu lượng qua tường lửa pfSense.',
+      objectives:
+        '- Quy hoạch dải IP hợp lý, chia subnet VLSM và cấu hình trunking 802.1Q.\n- Cấu hình Access Control List (ACL) và NAT/Firewall chặn truy cập trái phép vào vùng DMZ.',
+      expectedOutcomes:
+        '- File mô phỏng GNS3 hoàn chỉnh chạy kiểm thử thông suốt mọi phân vùng.\n- Báo cáo thiết kế sơ đồ mạng logic/vật lý và bảng kiểm thử chính sách bảo mật.',
+      techStack: 'GNS3, Cisco IOS, pfSense, VLAN, OSPF, DHCP, DNS, ACL',
+      lecturerId: cdProfile.id,
+      majorId: majorIdByCode.get('MMT'),
+      roundId: dacsRound?.id ?? datnRound.id,
+      maxStudents: 2,
+      status: 'OPEN' as const,
+    },
+    {
+      title: 'Hệ thống Giám sát Nhiệt độ và Độ ẩm Phòng Máy chủ Khoa CNTT qua Cảm biến DHT22 và Web Dashboard',
+      titleEn: 'Server Room Temperature and Humidity Monitoring using DHT22 and Web Dashboard',
+      description:
+        'Lắp đặt mạch đo nhiệt độ, độ ẩm phòng máy chủ bằng vi điều khiển ESP8266/ESP32 và cảm biến DHT22, gửi dữ liệu định kỳ qua giao thức MQTT về máy chủ web hiển thị biểu đồ và phát còi/email cảnh báo khi điều hòa gặp sự cố.',
+      objectives:
+        '- Lập trình firmware đọc cảm biến ổn định, tự kết nối lại Wi-Fi/MQTT khi mất mạng.\n- Xây dựng trang web theo dõi thông số thời gian thực và lịch sử biến động nhiệt độ.',
+      expectedOutcomes:
+        '- Mô hình phần cứng thực tế chạy ổn định liên tục.\n- Dashboard web hiển thị biểu đồ nhiệt độ/độ ẩm và ngưỡng cảnh báo tùy chỉnh.',
+      techStack: 'ESP8266, C/C++, DHT22, MQTT, Node.js, PostgreSQL, React',
+      lecturerId: cnMmtProfile?.id ?? cdProfile.id,
+      majorId: majorIdByCode.get('MMT'),
+      roundId: dacsRound?.id ?? datnRound.id,
+      maxStudents: 2,
+      status: 'OPEN' as const,
+    },
+    {
+      title: 'Website Quản lý Lịch Trực Phòng Thực hành và Mượn Trả Thiết bị Khoa CNTT',
+      titleEn: 'IT Lab Duty Roster and Equipment Lending Web Application',
+      description:
+        'Quản lý danh mục thiết bị thực hành (Switch, Router, Kit Arduino/ESP32, màn hình), theo dõi phiếu mượn trả theo sinh viên/nhóm và lịch trực phòng lab hằng tuần.',
+      objectives:
+        '- Kiểm soát số lượng tồn thiết bị khả dụng và lịch sử hư hỏng/bảo trì.\n- Cảnh báo quá hạn trả thiết bị theo ngày hẹn.',
+      expectedOutcomes:
+        '- Web quản lý thiết bị & lịch trực gọn nhẹ cho trợ lý phòng máy.\n- Báo cáo kiểm kê thiết bị cuối kỳ.',
+      techStack: 'React, NestJS, TypeScript, PostgreSQL, TailwindCSS',
+      lecturerId: lnProfile.id,
+      majorId: majorIdByCode.get('KTPM'),
+      roundId: dacsRound?.id ?? datnRound.id,
+      maxStudents: 2,
+      status: 'APPROVED' as const,
+      departmentReviewerId: abProfile.id,
+      departmentFeedback: 'Đề tài rõ ràng, phù hợp sinh viên năm 2 thực hiện ĐACS.',
+    },
+    {
+      title: 'Xây dựng Máy chủ Lưu trữ File Nội bộ Riêng tư (Private Cloud) với Nextcloud và HTTPS Tự động',
+      titleEn: 'Private Cloud File Storage Server with Nextcloud and Automated HTTPS',
+      description:
+        'Triển khai hệ thống lưu trữ và đồng bộ tài liệu nội bộ thay thế dịch vụ đám mây công cộng bằng Nextcloud trên Ubuntu Server, cấu hình Reverse Proxy Caddy tự động cấp chứng chỉ SSL và sao lưu định kỳ.',
+      objectives:
+        '- Cài đặt Nextcloud + MariaDB + Redis caching bằng Docker Compose.\n- Thiết lập cơ chế phân quyền thư mục nhóm và script sao lưu tự động.',
+      expectedOutcomes:
+        '- Máy chủ Private Cloud hoạt động ổn định qua HTTPS.\n- Tài liệu hướng dẫn triển khai, khôi phục dữ liệu từ bản backup.',
+      techStack: 'Ubuntu Server, Docker, Nextcloud, Caddy, MariaDB, Redis, Bash',
+      lecturerId: cdProfile.id,
+      majorId: majorIdByCode.get('MMT'),
+      roundId: dacsRound?.id ?? datnRound.id,
+      maxStudents: 2,
+      status: 'PENDING_DEPARTMENT' as const,
     },
   ];
 
@@ -1813,6 +2287,330 @@ async function main() {
     });
     console.log(`[✓] 11e. Nhóm 06 (FORMING · Join Code DLU-DATN-4606): Sẵn sàng test ghép nhóm`);
   }
+
+  // ── Bổ sung các nhóm mẫu cho ĐACN (CTK47) và ĐACS (CTK48) ──
+  const findTopicByTitle = (prefix: string) =>
+    createdTopics.find((t) => typeof t.title === 'string' && t.title.startsWith(prefix));
+  const studentByCode = (code: string) =>
+    studentProfileByEmail.get(`${code}@dlu.edu.vn`);
+
+  // Nhóm 7 (DACN KTPM - APPROVED 2/2 - M03 SUBMITTED): 2366005 & 2366006
+  const topicRoadmap = findTopicByTitle('Hệ thống Gợi ý Lộ trình Học phần');
+  const st2366005 = studentByCode('2366005');
+  const st2366006 = studentByCode('2366006');
+  if (topicRoadmap && st2366005?.profile && st2366006?.profile) {
+    const group7 = await prisma.registrationGroup.create({
+      data: {
+        topicId: topicRoadmap.id,
+        semesterId: semester.id,
+        leaderId: st2366005.profile.id,
+        name: 'Nhóm 07 - Lộ trình Tín chỉ CTK47',
+        status: 'APPROVED',
+        openForJoin: false,
+        declaredSize: 2,
+        joinCode: 'DLU-DACN-4707',
+      },
+    });
+    await prisma.registrationGroupMember.createMany({
+      data: [
+        {
+          groupId: group7.id,
+          semesterId: semester.id,
+          studentId: st2366005.profile.id,
+          status: 'ACCEPTED',
+          joinSource: 'SELF',
+        },
+        {
+          groupId: group7.id,
+          semesterId: semester.id,
+          studentId: st2366006.profile.id,
+          status: 'ACCEPTED',
+          joinSource: 'LINK',
+        },
+      ],
+    });
+    await prisma.topicOutline.create({
+      data: {
+        groupId: group7.id,
+        topicId: topicRoadmap.id,
+        fileName: 'M03_De_cuong_DACN_Nhom07_LoTrinhTinChi.pdf',
+        fileSize: 924120,
+        attachmentUrl: 'https://storage.dlu.edu.vn/outlines/m03_nhom7.pdf',
+        submittedById: st2366005.user.id,
+        submittedAt: daysFromNow(-3),
+        status: 'SUBMITTED',
+        objectives: 'Xây dựng công cụ gợi ý lộ trình học phần và cảnh báo trễ tiến độ cho sinh viên CNTT.',
+        scopeAndContent: 'Biểu đồ tiên quyết DAG, mô phỏng đăng ký học phần theo học kỳ.',
+      },
+    });
+  }
+
+  // Nhóm 8 (DACN KTPM - FORMING 1/2 - openForJoin): 2366007
+  const topicAlpr = findTopicByTitle('Ứng dụng Nhận diện Biển số xe');
+  const st2366007 = studentByCode('2366007');
+  if (topicAlpr && st2366007?.profile) {
+    const group8 = await prisma.registrationGroup.create({
+      data: {
+        topicId: topicAlpr.id,
+        semesterId: semester.id,
+        leaderId: st2366007.profile.id,
+        name: 'Nhóm 08 - Bãi xe Thông minh CTK47',
+        status: 'FORMING',
+        openForJoin: true,
+        declaredSize: 2,
+        joinCode: 'DLU-DACN-4702',
+      },
+    });
+    await prisma.registrationGroupMember.create({
+      data: {
+        groupId: group8.id,
+        semesterId: semester.id,
+        studentId: st2366007.profile.id,
+        status: 'ACCEPTED',
+        joinSource: 'SELF',
+      },
+    });
+  }
+
+  // Nhóm 9 (DACN MMT - APPROVED 2/2 - M03 APPROVED_BY_LECTURER): 2399005 & 2399006 vào IoT Dâu tây
+  const topicStrawberry = findTopicByTitle('Xây dựng Hệ thống IoT Giám sát Vi khí hậu');
+  const st2399005 = studentByCode('2399005');
+  const st2399006 = studentByCode('2399006');
+  if (topicStrawberry && st2399005?.profile && st2399006?.profile) {
+    const group9 = await prisma.registrationGroup.create({
+      data: {
+        topicId: topicStrawberry.id,
+        semesterId: semester.id,
+        leaderId: st2399005.profile.id,
+        name: 'Nhóm 09 - IoT Dâu tây CTK47',
+        status: 'APPROVED',
+        openForJoin: false,
+        declaredSize: 2,
+        joinCode: 'DLU-DACN-4709',
+      },
+    });
+    await prisma.registrationGroupMember.createMany({
+      data: [
+        {
+          groupId: group9.id,
+          semesterId: semester.id,
+          studentId: st2399005.profile.id,
+          status: 'ACCEPTED',
+          joinSource: 'SELF',
+        },
+        {
+          groupId: group9.id,
+          semesterId: semester.id,
+          studentId: st2399006.profile.id,
+          status: 'ACCEPTED',
+          joinSource: 'LINK',
+        },
+      ],
+    });
+    await prisma.topicOutline.create({
+      data: {
+        groupId: group9.id,
+        topicId: topicStrawberry.id,
+        fileName: 'M03_De_cuong_DACN_Nhom09_IoTDauTay.pdf',
+        fileSize: 1120400,
+        attachmentUrl: 'https://storage.dlu.edu.vn/outlines/m03_nhom9.pdf',
+        submittedById: st2399005.user.id,
+        submittedAt: daysFromNow(-8),
+        status: 'APPROVED_BY_LECTURER',
+        lecturerFeedback: 'Thiết kế node cảm biến RS485 và luồng MQTT rõ ràng. Thông qua triển khai.',
+        approvedAt: daysFromNow(-6),
+        objectives: 'Giám sát vi khí hậu và tự động hóa tưới nhỏ giọt nhà kính dâu tây Đà Lạt.',
+        scopeAndContent: 'ESP32, cảm biến nhiệt ẩm/EC/pH, broker MQTT, ứng dụng Flutter.',
+      },
+    });
+  }
+
+  // Nhóm 10 (DACN MMT - FORMING 1/2 - openForJoin): 2399007
+  const topicLabMon = findTopicByTitle('Hệ thống Giám sát Tài nguyên Cụm Server Phòng Lab');
+  const st2399007 = studentByCode('2399007');
+  if (topicLabMon && st2399007?.profile) {
+    const group10 = await prisma.registrationGroup.create({
+      data: {
+        topicId: topicLabMon.id,
+        semesterId: semester.id,
+        leaderId: st2399007.profile.id,
+        name: 'Nhóm 10 - Monitoring Lab CTK47',
+        status: 'FORMING',
+        openForJoin: true,
+        declaredSize: 2,
+        joinCode: 'DLU-DACN-4703',
+      },
+    });
+    await prisma.registrationGroupMember.create({
+      data: {
+        groupId: group10.id,
+        semesterId: semester.id,
+        studentId: st2399007.profile.id,
+        status: 'ACCEPTED',
+        joinSource: 'SELF',
+      },
+    });
+  }
+
+  // Nhóm 11 (DACS KTPM - APPROVED 2/2 - M03 APPROVED_BY_LECTURER): 2466004 & 2466005
+  const topicExpense = findTopicByTitle('Website Quản lý Chi tiêu Cá nhân');
+  const st2466004 = studentByCode('2466004');
+  const st2466005 = studentByCode('2466005');
+  if (topicExpense && st2466004?.profile && st2466005?.profile) {
+    const group11 = await prisma.registrationGroup.create({
+      data: {
+        topicId: topicExpense.id,
+        semesterId: semester.id,
+        leaderId: st2466004.profile.id,
+        name: 'Nhóm 11 - Quản lý Chi tiêu CTK48',
+        status: 'APPROVED',
+        openForJoin: false,
+        declaredSize: 2,
+        joinCode: 'DLU-DACS-4811',
+      },
+    });
+    await prisma.registrationGroupMember.createMany({
+      data: [
+        {
+          groupId: group11.id,
+          semesterId: semester.id,
+          studentId: st2466004.profile.id,
+          status: 'ACCEPTED',
+          joinSource: 'SELF',
+        },
+        {
+          groupId: group11.id,
+          semesterId: semester.id,
+          studentId: st2466005.profile.id,
+          status: 'ACCEPTED',
+          joinSource: 'LINK',
+        },
+      ],
+    });
+    await prisma.topicOutline.create({
+      data: {
+        groupId: group11.id,
+        topicId: topicExpense.id,
+        fileName: 'M03_De_cuong_DACS_Nhom11_ChiTieu.pdf',
+        fileSize: 785000,
+        attachmentUrl: 'https://storage.dlu.edu.vn/outlines/m03_nhom11.pdf',
+        submittedById: st2466004.user.id,
+        submittedAt: daysFromNow(-7),
+        status: 'APPROVED_BY_LECTURER',
+        lecturerFeedback: 'Phạm vi vừa sức ĐACS, ERD rõ ràng. Đồng ý duyệt.',
+        approvedAt: daysFromNow(-5),
+        objectives: 'Xây dựng ứng dụng web hỗ trợ sinh viên theo dõi thu chi và lập ngân sách.',
+        scopeAndContent: 'Quản lý ví, danh mục giao dịch, biểu đồ báo cáo theo tháng.',
+      },
+    });
+  }
+
+  // Nhóm 12 (DACS KTPM - FORMING 1/2 - openForJoin): 2466006
+  const topicCafe = findTopicByTitle('Ứng dụng Web Quản lý Quán Cà phê');
+  const st2466006 = studentByCode('2466006');
+  if (topicCafe && st2466006?.profile) {
+    const group12 = await prisma.registrationGroup.create({
+      data: {
+        topicId: topicCafe.id,
+        semesterId: semester.id,
+        leaderId: st2466006.profile.id,
+        name: 'Nhóm 12 - Cafe QR CTK48',
+        status: 'FORMING',
+        openForJoin: true,
+        declaredSize: 2,
+        joinCode: 'DLU-DACS-4802',
+      },
+    });
+    await prisma.registrationGroupMember.create({
+      data: {
+        groupId: group12.id,
+        semesterId: semester.id,
+        studentId: st2466006.profile.id,
+        status: 'ACCEPTED',
+        joinSource: 'SELF',
+      },
+    });
+  }
+
+  // Nhóm 13 (DACS MMT - APPROVED 2/2 - M03 SUBMITTED): 2499004 & 2499005
+  const topicGns3 = findTopicByTitle('Xây dựng Mô hình Mạng Nội bộ Doanh nghiệp');
+  const st2499004 = studentByCode('2499004');
+  const st2499005 = studentByCode('2499005');
+  if (topicGns3 && st2499004?.profile && st2499005?.profile) {
+    const group13 = await prisma.registrationGroup.create({
+      data: {
+        topicId: topicGns3.id,
+        semesterId: semester.id,
+        leaderId: st2499004.profile.id,
+        name: 'Nhóm 13 - Mạng VLAN GNS3 CTK48',
+        status: 'APPROVED',
+        openForJoin: false,
+        declaredSize: 2,
+        joinCode: 'DLU-DACS-4813',
+      },
+    });
+    await prisma.registrationGroupMember.createMany({
+      data: [
+        {
+          groupId: group13.id,
+          semesterId: semester.id,
+          studentId: st2499004.profile.id,
+          status: 'ACCEPTED',
+          joinSource: 'SELF',
+        },
+        {
+          groupId: group13.id,
+          semesterId: semester.id,
+          studentId: st2499005.profile.id,
+          status: 'ACCEPTED',
+          joinSource: 'LINK',
+        },
+      ],
+    });
+    await prisma.topicOutline.create({
+      data: {
+        groupId: group13.id,
+        topicId: topicGns3.id,
+        fileName: 'M03_De_cuong_DACS_Nhom13_GNS3.pdf',
+        fileSize: 842000,
+        attachmentUrl: 'https://storage.dlu.edu.vn/outlines/m03_nhom13.pdf',
+        submittedById: st2499004.user.id,
+        submittedAt: daysFromNow(-2),
+        status: 'SUBMITTED',
+        objectives: 'Thiết kế và kiểm thử mạng nội bộ đa VLAN kết hợp pfSense Firewall trên GNS3.',
+        scopeAndContent: 'Chia subnet VLSM, định tuyến Inter-VLAN, cấu hình ACL & NAT DMZ.',
+      },
+    });
+  }
+
+  // Nhóm 14 (DACS MMT - FORMING 1/2 - openForJoin): 2499006
+  const topicDht22 = findTopicByTitle('Hệ thống Giám sát Nhiệt độ và Độ ẩm Phòng Máy chủ');
+  const st2499006 = studentByCode('2499006');
+  if (topicDht22 && st2499006?.profile) {
+    const group14 = await prisma.registrationGroup.create({
+      data: {
+        topicId: topicDht22.id,
+        semesterId: semester.id,
+        leaderId: st2499006.profile.id,
+        name: 'Nhóm 14 - Giám sát Phòng máy CTK48',
+        status: 'FORMING',
+        openForJoin: true,
+        declaredSize: 2,
+        joinCode: 'DLU-DACS-4803',
+      },
+    });
+    await prisma.registrationGroupMember.create({
+      data: {
+        groupId: group14.id,
+        semesterId: semester.id,
+        studentId: st2499006.profile.id,
+        status: 'ACCEPTED',
+        joinSource: 'SELF',
+      },
+    });
+  }
+
+  console.log(`[✓] 11f. Nhóm ĐACN (07-10) & ĐACS (11-14): Đã tạo đầy đủ nhóm đủ thành viên, nhóm đang tuyển (1/2) và đề cương M03`);
 
   // 12. Seed Thông báo (Notifications) - dọn sạch thông báo cũ của tài khoản demo để seed lại không trùng
   const allDemoUserIds = [

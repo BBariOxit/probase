@@ -5,7 +5,6 @@ import {
   ArrowRight,
   CheckCircle2,
   Loader2,
-  Search,
   TriangleAlert,
   Undo2,
   UserRoundCheck,
@@ -36,7 +35,6 @@ import { UserAvatar } from '@/components/shared/user-avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Input } from '@/components/ui/input';
 import {
   Select,
   SelectContent,
@@ -63,12 +61,6 @@ export default function AllocationDeskPage() {
     (rounds?.find((round) => round.phase === 'RECONCILING') ?? rounds?.[0])?.id;
 
   const { data, isPending, error } = useAllocationDesk(roundId);
-
-  const activeSelectedIds = useMemo(() => {
-    if (!data) return [];
-    const valid = new Set(data.students.map((student) => student.id));
-    return [...selectedIds].filter((id) => valid.has(id));
-  }, [data, selectedIds]);
 
   if (!allowed) return null;
 
@@ -110,7 +102,6 @@ export default function AllocationDeskPage() {
             <AutoAllocationDialog
               roundId={roundId}
               desk={data}
-              selectedStudentIds={activeSelectedIds}
               onCommitted={() => setSelectedIds(new Set())}
             />
             <FinalizeRoundDialog roundId={roundId} desk={data} />
@@ -133,6 +124,7 @@ export default function AllocationDeskPage() {
 
       {data && (
         <Desk
+          key={roundId}
           roundId={roundId!}
           desk={data}
           selectedIds={selectedIds}
@@ -164,72 +156,21 @@ function Desk({
 }) {
   const batchPlace = useBatchPlaceStudents();
 
-  const [studentQuery, setStudentQuery] = useState('');
-  const [studentMajorFilter, setStudentMajorFilter] = useState<string>('ALL');
-  const [topicQuery, setTopicQuery] = useState('');
-  const [topicMajorFilter, setTopicMajorFilter] = useState<string>('ALL');
   const [pendingTopicId, setPendingTopicId] = useState<number | null>(null);
   const [crossMajorConfirm, setCrossMajorConfirm] = useState<{
     topic: AllocationTopic;
     mismatchedStudents: UnplacedStudent[];
   } | null>(null);
 
-  const majorOptions = useMemo(() => {
-    const map = new Map<number, { id: number; name: string; code: string }>();
-    for (const student of desk.students) {
-      if (student.major) map.set(student.major.id, student.major);
-    }
-    for (const topic of desk.topics) {
-      if (topic.major) map.set(topic.major.id, topic.major);
-    }
-    return [...map.values()].sort((a, b) => a.code.localeCompare(b.code));
-  }, [desk.students, desk.topics]);
-
   const selectedStudents = useMemo(
     () => desk.students.filter((student) => selectedIds.has(student.id)),
     [desk.students, selectedIds],
   );
 
-  const filteredStudents = useMemo(() => {
-    const q = studentQuery.trim().toLowerCase();
-    return desk.students.filter((student) => {
-      if (
-        studentMajorFilter !== 'ALL' &&
-        String(student.major?.id ?? '') !== studentMajorFilter
-      ) {
-        return false;
-      }
-      if (!q) return true;
-      return (
-        student.fullName.toLowerCase().includes(q) ||
-        student.studentCode.toLowerCase().includes(q) ||
-        (student.class?.toLowerCase().includes(q) ?? false)
-      );
-    });
-  }, [desk.students, studentQuery, studentMajorFilter]);
+  const orderedTopics = useMemo(() => {
+    if (selectedStudents.length === 0) return desk.topics;
 
-  const filteredTopics = useMemo(() => {
-    const q = topicQuery.trim().toLowerCase();
-    const list = desk.topics.filter((topic) => {
-      if (
-        topicMajorFilter !== 'ALL' &&
-        String(topic.major?.id ?? '') !== topicMajorFilter
-      ) {
-        return false;
-      }
-      if (!q) return true;
-      const lecturerName = topic.lecturer.academicTitle
-        ? `${topic.lecturer.academicTitle} ${topic.lecturer.fullName}`
-        : topic.lecturer.fullName;
-      return (
-        topic.title.toLowerCase().includes(q) ||
-        lecturerName.toLowerCase().includes(q)
-      );
-    });
-
-    if (selectedStudents.length === 0) return list;
-
-    return [...list].sort((a, b) => {
+    return [...desk.topics].sort((a, b) => {
       const aFitsSeats = a.freeSeats >= selectedStudents.length ? 1 : 0;
       const bFitsSeats = b.freeSeats >= selectedStudents.length ? 1 : 0;
       if (aFitsSeats !== bFitsSeats) return bFitsSeats - aFitsSeats;
@@ -248,11 +189,11 @@ function Desk({
 
       return a.title.localeCompare(b.title, 'vi');
     });
-  }, [desk.topics, topicQuery, topicMajorFilter, selectedStudents]);
+  }, [desk.topics, selectedStudents]);
 
-  const allFilteredSelected =
-    filteredStudents.length > 0 &&
-    filteredStudents.every((student) => selectedIds.has(student.id));
+  const allSelected =
+    desk.students.length > 0 &&
+    desk.students.every((student) => selectedIds.has(student.id));
 
   function toggleStudent(studentId: number) {
     const next = new Set(selectedIds);
@@ -261,14 +202,12 @@ function Desk({
     onSelectedIdsChange(next);
   }
 
-  function toggleAllFiltered() {
-    const next = new Set(selectedIds);
-    if (allFilteredSelected) {
-      for (const student of filteredStudents) next.delete(student.id);
+  function toggleAllStudents() {
+    if (allSelected) {
+      onSelectedIdsChange(new Set());
     } else {
-      for (const student of filteredStudents) next.add(student.id);
+      onSelectedIdsChange(new Set(desk.students.map((student) => student.id)));
     }
-    onSelectedIdsChange(next);
   }
 
   async function executePlace(topic: AllocationTopic) {
@@ -324,74 +263,30 @@ function Desk({
       )}
 
       <div className="grid items-start gap-4 grid-cols-1 lg:grid-cols-12">
-        {/* Cột trái: Sinh viên chưa có đề tài (hỗ trợ tìm kiếm, lọc, chọn nhiều) */}
+        {/* Cột trái: Sinh viên chưa có đề tài (hỗ trợ chọn nhiều) */}
         <div className="lg:col-span-4">
           <Panel
             title="Chưa có đề tài"
-            count={filteredStudents.length}
-            totalCount={desk.students.length}
+            count={desk.students.length}
             controls={
+              desk.canPlace &&
               desk.students.length > 0 && (
-                <div className="space-y-2">
-                  <div className="flex items-center gap-2">
-                    <div className="relative flex-1">
-                      <Search className="size-3.5 text-muted-foreground absolute left-2.5 top-1/2 -translate-y-1/2" />
-                      <Input
-                        value={studentQuery}
-                        onChange={(event) => setStudentQuery(event.target.value)}
-                        placeholder="Tìm tên, MSSV, lớp..."
-                        className="h-8 pl-8 text-xs"
-                      />
-                    </div>
-                    {majorOptions.length > 1 && (
-                      <Select
-                        value={studentMajorFilter}
-                        onValueChange={(value) =>
-                          setStudentMajorFilter(value ?? 'ALL')
-                        }
-                      >
-                        <SelectTrigger className="w-36 h-8 text-xs">
-                          <SelectValue>
-                            {(value) =>
-                              value === 'ALL'
-                                ? 'Chuyên ngành'
-                                : (majorOptions.find(
-                                    (m) => String(m.id) === value,
-                                  )?.code ?? 'Chuyên ngành')
-                            }
-                          </SelectValue>
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="ALL">Mọi chuyên ngành</SelectItem>
-                          {majorOptions.map((major) => (
-                            <SelectItem key={major.id} value={String(major.id)}>
-                              {major.code}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    )}
-                  </div>
-
-                  {desk.canPlace && filteredStudents.length > 0 && (
-                    <div className="flex items-center justify-between text-xs text-muted-foreground pt-0.5">
-                      <label className="inline-flex items-center gap-2 cursor-pointer select-none">
-                        <Checkbox
-                          checked={allFilteredSelected}
-                          onCheckedChange={toggleAllFiltered}
-                        />
-                        <span>Chọn tất cả ({filteredStudents.length})</span>
-                      </label>
-                      {selectedCount > 0 && (
-                        <button
-                          type="button"
-                          onClick={() => onSelectedIdsChange(new Set())}
-                          className="font-medium text-primary hover:underline cursor-pointer"
-                        >
-                          Bỏ chọn ({selectedCount})
-                        </button>
-                      )}
-                    </div>
+                <div className="flex items-center justify-between text-xs text-muted-foreground">
+                  <label className="inline-flex items-center gap-2 cursor-pointer select-none">
+                    <Checkbox
+                      checked={allSelected}
+                      onCheckedChange={toggleAllStudents}
+                    />
+                    <span>Chọn tất cả ({desk.students.length})</span>
+                  </label>
+                  {selectedCount > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => onSelectedIdsChange(new Set())}
+                      className="font-medium text-primary hover:underline cursor-pointer"
+                    >
+                      Bỏ chọn ({selectedCount})
+                    </button>
                   )}
                 </div>
               )
@@ -399,15 +294,11 @@ function Desk({
             empty={
               <EmptyState
                 icon={UserRoundCheck}
-                title={
-                  desk.students.length === 0
-                    ? 'Mọi sinh viên trong đợt đều đã có đề tài.'
-                    : 'Không có sinh viên khớp bộ lọc.'
-                }
+                title="Mọi sinh viên trong đợt đều đã có đề tài."
               />
             }
           >
-            {filteredStudents.map((student) => {
+            {desk.students.map((student) => {
               const checked = selectedIds.has(student.id);
               return (
                 <li key={student.id}>
@@ -472,63 +363,15 @@ function Desk({
           <TooltipProvider delay={200}>
             <Panel
               title="Đề tài còn chỗ"
-              count={filteredTopics.length}
-              totalCount={desk.topics.length}
-              controls={
-                desk.topics.length > 0 && (
-                  <div className="flex items-center gap-2">
-                    <div className="relative flex-1">
-                      <Search className="size-3.5 text-muted-foreground absolute left-2.5 top-1/2 -translate-y-1/2" />
-                      <Input
-                        value={topicQuery}
-                        onChange={(event) => setTopicQuery(event.target.value)}
-                        placeholder="Tìm tên đề tài, giảng viên..."
-                        className="h-8 pl-8 text-xs"
-                      />
-                    </div>
-                    {majorOptions.length > 1 && (
-                      <Select
-                        value={topicMajorFilter}
-                        onValueChange={(value) =>
-                          setTopicMajorFilter(value ?? 'ALL')
-                        }
-                      >
-                        <SelectTrigger className="w-40 h-8 text-xs">
-                          <SelectValue>
-                            {(value) =>
-                              value === 'ALL'
-                                ? 'Mọi chuyên ngành'
-                                : (majorOptions.find(
-                                    (m) => String(m.id) === value,
-                                  )?.code ?? 'Chuyên ngành')
-                            }
-                          </SelectValue>
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="ALL">Mọi chuyên ngành</SelectItem>
-                          {majorOptions.map((major) => (
-                            <SelectItem key={major.id} value={String(major.id)}>
-                              {major.code}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    )}
-                  </div>
-                )
-              }
+              count={desk.topics.length}
               empty={
                 <EmptyState
                   icon={Users}
-                  title={
-                    desk.topics.length === 0
-                      ? 'Không còn đề tài nào trống chỗ trong đợt này.'
-                      : 'Không có đề tài khớp bộ lọc.'
-                  }
+                  title="Không còn đề tài nào trống chỗ trong đợt này."
                 />
               }
             >
-              {filteredTopics.map((topic) => {
+              {orderedTopics.map((topic) => {
                 const enoughSeats =
                   selectedCount === 0 || topic.freeSeats >= selectedCount;
                 const majorFits =
@@ -754,15 +597,6 @@ function Summary({ desk }: { desk: AllocationDesk }) {
       />
       <div className="h-4 w-px bg-slate-200 dark:bg-neutral-700 hidden sm:block" />
       <Figure value={summary.openSeats} label="chỗ trống" />
-      {summary.unopenedTopics > 0 && (
-        <>
-          <div className="h-4 w-px bg-slate-200 dark:bg-neutral-700 hidden sm:block" />
-          <span className="text-xs font-medium text-amber-600 dark:text-amber-400">
-            +{summary.unopenedTopics} đề tài đã duyệt chưa mở ({summary.unopenedSeats}{' '}
-            chỗ)
-          </span>
-        </>
-      )}
       {summary.shortfall > 0 && (
         <>
           <div className="h-4 w-px bg-slate-200 dark:bg-neutral-700 hidden sm:block" />
@@ -792,29 +626,22 @@ function Figure({ value, label }: { value: number; label: string }) {
 function Panel({
   title,
   count,
-  totalCount,
   controls,
   empty,
   children,
 }: {
   title: string;
   count: number;
-  totalCount?: number;
   controls?: React.ReactNode;
   empty: React.ReactNode;
   children: React.ReactNode;
 }) {
-  const countLabel =
-    totalCount !== undefined && totalCount !== count
-      ? `${count}/${totalCount}`
-      : String(count);
-
   return (
     <section className="overflow-hidden rounded-xl border border-slate-300 dark:border-neutral-700 bg-white dark:bg-[#1e1e1e] shadow-2xs">
       <h2 className="border-b border-slate-800 dark:border-neutral-300 bg-slate-900 text-slate-100 dark:bg-neutral-100 dark:text-neutral-900 px-4 py-3 text-sm font-bold flex items-center justify-between">
         <span>{title}</span>
         <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-800 text-slate-200 dark:bg-neutral-200 dark:text-neutral-800 tabular-nums">
-          {countLabel}
+          {count}
         </span>
       </h2>
       {controls && (
