@@ -27,7 +27,12 @@ import type {
 } from '@/lib/api/types';
 import { useRequireRole } from '@/lib/auth/use-require-role';
 import { useBreadcrumbLabel } from '@/lib/breadcrumb-context';
-import { cn, getRecentCohorts } from '@/lib/utils';
+import {
+  cn,
+  formatCohortLabel,
+  getRecentCohorts,
+  targetCohortFromYear,
+} from '@/lib/utils';
 import { DateField } from '@/components/shared/date-field';
 import { FormError } from '@/components/shared/form-error';
 import {
@@ -60,12 +65,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from '@/components/ui/tabs';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   Tooltip,
   TooltipContent,
@@ -94,6 +94,58 @@ function toDateInput(iso: string | null | undefined): string {
   return iso ? iso.slice(0, 10) : '';
 }
 
+function shiftIsoDate(dateStr: string, days: number): string {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  if (!y || !m || !d) return dateStr;
+  return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
+}
+
+function formatVnDate(dateStr: string): string {
+  const [y, m, d] = dateStr.split('-');
+  if (!y || !m || !d) return dateStr;
+  return `${d}/${m}/${y}`;
+}
+
+function parseAcademicStartYear(code?: string, startDate?: string): number {
+  const match = code?.match(/(\d{4})\s*[-–]\s*\d{4}/);
+  if (match) return Number(match[1]);
+  if (startDate) {
+    const y = new Date(startDate).getFullYear();
+    if (!Number.isNaN(y)) return y;
+  }
+  return new Date().getFullYear();
+}
+
+function defaultCohortForType(
+  typeCode: string,
+  academicStartYear: number,
+): string {
+  const normalized = typeCode.toUpperCase();
+  if (normalized === 'DACS') return String(academicStartYear - 2);
+  if (normalized === 'DACN') return String(academicStartYear - 3);
+  return String(academicStartYear - 4);
+}
+
+function defaultRoundDates(semesterStart?: string, semesterEnd?: string) {
+  const semStart = toDateInput(semesterStart);
+  const semEnd = toDateInput(semesterEnd);
+  if (!semStart || !semEnd) {
+    return { start: '', end: '', officialStart: '', officialEnd: '' };
+  }
+  const shiftedEnd = shiftIsoDate(semStart, 21);
+  const end = shiftedEnd < semEnd ? shiftedEnd : semEnd;
+  const shiftedOfficialStart = shiftIsoDate(end, 1);
+  const officialStart =
+    shiftedOfficialStart < semEnd ? shiftedOfficialStart : end;
+
+  return {
+    start: semStart,
+    end,
+    officialStart,
+    officialEnd: semEnd,
+  };
+}
+
 interface ValidationError {
   typeId: number;
   elementId: string;
@@ -103,10 +155,18 @@ interface ValidationError {
 function validateAllTabs(
   projectTypes: ProjectType[],
   formState: Record<number, TabFormState>,
+  lockedTypeIds: Set<number>,
+  semesterBounds?: { start: string; end: string },
 ): ValidationError | null {
+  const minBound = semesterBounds
+    ? shiftIsoDate(semesterBounds.start, -30)
+    : '';
+  const maxBound = semesterBounds ? shiftIsoDate(semesterBounds.end, 30) : '';
+
   for (const type of projectTypes) {
     const tab = formState[type.id];
     if (!tab || !tab.enabled) continue;
+    const isLocked = lockedTypeIds.has(type.id);
 
     if (!tab.start) {
       return {
@@ -132,6 +192,24 @@ function validateAllTabs(
       };
     }
 
+    if (!isLocked && semesterBounds && minBound && maxBound) {
+      if (tab.start < minBound || tab.end > maxBound) {
+        return {
+          typeId: type.id,
+          elementId: `start-${type.id}`,
+          message: `${type.name}: Thời gian đăng ký phải nằm trong phạm vi học kỳ (${formatVnDate(semesterBounds.start)} – ${formatVnDate(semesterBounds.end)}).`,
+        };
+      }
+    }
+
+    if (tab.officialStart !== '' && tab.officialStart < tab.start) {
+      return {
+        typeId: type.id,
+        elementId: `officialStart-${type.id}`,
+        message: `${type.name}: Ngày bắt đầu thực hiện không được trước ngày bắt đầu đăng ký.`,
+      };
+    }
+
     if (
       tab.officialStart !== '' &&
       tab.officialEnd !== '' &&
@@ -142,6 +220,16 @@ function validateAllTabs(
         elementId: `officialEnd-${type.id}`,
         message: `${type.name}: Ngày kết thúc đồ án phải sau ngày bắt đầu.`,
       };
+    }
+
+    if (!isLocked && semesterBounds && maxBound && tab.officialEnd !== '') {
+      if (tab.officialEnd > maxBound) {
+        return {
+          typeId: type.id,
+          elementId: `officialEnd-${type.id}`,
+          message: `${type.name}: Ngày kết thúc đồ án vượt quá phạm vi học kỳ (${formatVnDate(semesterBounds.end)}).`,
+        };
+      }
     }
 
     const seenNames = new Map<string, number>();
@@ -194,7 +282,8 @@ function checkTabDirty(
   if (current.officialStart !== initial.officialStart) return true;
   if (current.officialEnd !== initial.officialEnd) return true;
   if (current.maxStudentsPerTopic !== initial.maxStudentsPerTopic) return true;
-  if (current.minTopicsPerLecturer !== initial.minTopicsPerLecturer) return true;
+  if (current.minTopicsPerLecturer !== initial.minTopicsPerLecturer)
+    return true;
 
   if (current.requirements.length !== initial.requirements.length) return true;
   for (let i = 0; i < current.requirements.length; i++) {
@@ -217,10 +306,10 @@ function hasTabConfigData(tab: TabFormState | undefined): boolean {
   if (!tab) return false;
   return Boolean(
     tab.start ||
-      tab.end ||
-      tab.officialStart ||
-      tab.officialEnd ||
-      (tab.requirements && tab.requirements.length > 0),
+    tab.end ||
+    tab.officialStart ||
+    tab.officialEnd ||
+    (tab.requirements && tab.requirements.length > 0),
   );
 }
 
@@ -287,26 +376,37 @@ export default function SemesterRoundsPage({
   return (
     <TooltipProvider delay={200}>
       <div className="mx-auto max-w-4xl space-y-6">
-        <div className="flex items-center gap-2">
-          <h1 className="font-heading text-xl font-bold tracking-tight text-slate-900 dark:text-neutral-100">
-            Đợt đăng ký · {semester?.name ?? `Học kỳ #${semesterId}`}
-          </h1>
-          <Tooltip>
-            <TooltipTrigger
-              render={
-                <button
-                  type="button"
-                  aria-label="Thông tin đợt đăng ký"
-                  className="cursor-help rounded-full text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                >
-                  <Info className="size-4" />
-                </button>
-              }
-            />
-            <TooltipContent>
-              Mỗi loại đồ án chạy theo đợt riêng khi được kích hoạt.
-            </TooltipContent>
-          </Tooltip>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <h1 className="font-heading text-xl font-bold tracking-tight text-slate-900 dark:text-neutral-100">
+              Đợt đăng ký · {semester?.name ?? `Học kỳ #${semesterId}`}
+            </h1>
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <button
+                    type="button"
+                    aria-label="Thông tin đợt đăng ký"
+                    className="cursor-help rounded-full text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  >
+                    <Info className="size-4" />
+                  </button>
+                }
+              />
+              <TooltipContent>
+                Mỗi loại đồ án chạy theo đợt riêng khi được kích hoạt.
+              </TooltipContent>
+            </Tooltip>
+          </div>
+          {semester?.startDate && semester?.endDate && (
+            <span className="text-xs font-medium text-muted-foreground">
+              Thời gian học kỳ:{' '}
+              <span className="font-semibold text-foreground tabular-nums">
+                {formatVnDate(toDateInput(semester.startDate))} –{' '}
+                {formatVnDate(toDateInput(semester.endDate))}
+              </span>
+            </span>
+          )}
         </div>
 
         {roundsError ? (
@@ -331,6 +431,7 @@ export default function SemesterRoundsPage({
           <PlanTabsForm
             key={`${semesterId}-${version}`}
             semesterId={semesterId}
+            semester={semester}
             projectTypes={projectTypes}
             rounds={rounds}
             initialRequirements={initialRequirements}
@@ -348,12 +449,14 @@ export default function SemesterRoundsPage({
 
 function PlanTabsForm({
   semesterId,
+  semester,
   projectTypes,
   rounds,
   initialRequirements,
   onSaved,
 }: {
   semesterId: number;
+  semester?: { code?: string; startDate?: string; endDate?: string };
   projectTypes: ProjectType[];
   rounds: RegistrationRound[];
   initialRequirements: Map<number, RequirementRow[]>;
@@ -367,7 +470,35 @@ function PlanTabsForm({
   const [error, setError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
-  const cohortOptions = getRecentCohorts(5);
+  const academicStartYear = parseAcademicStartYear(
+    semester?.code,
+    semester?.startDate,
+  );
+  const suggestedDates = useMemo(
+    () => defaultRoundDates(semester?.startDate, semester?.endDate),
+    [semester?.startDate, semester?.endDate],
+  );
+  const cohortOptions = useMemo(() => {
+    const anchor = Math.max(academicStartYear, new Date().getFullYear());
+    const base = getRecentCohorts(7, anchor);
+    const seen = new Set(base.map((opt) => opt.value));
+    for (const t of projectTypes) {
+      const def = defaultCohortForType(t.code, academicStartYear);
+      if (def && !seen.has(def)) {
+        seen.add(def);
+        base.push({ label: formatCohortLabel(def), value: def });
+      }
+    }
+    for (const r of rounds) {
+      for (const c of r.cohorts) {
+        if (c && !seen.has(c)) {
+          seen.add(c);
+          base.push({ label: formatCohortLabel(c), value: c });
+        }
+      }
+    }
+    return base.sort((a, b) => Number(b.value) - Number(a.value));
+  }, [academicStartYear, projectTypes, rounds]);
   const byType = useMemo(
     () => new Map(rounds.map((round) => [round.projectTypeId, round])),
     [rounds],
@@ -417,23 +548,31 @@ function PlanTabsForm({
       projectTypes.map((type) => {
         const round = byType.get(type.id);
         const reqs = initialRequirements.get(type.id) ?? [];
+        const defaultCohort = defaultCohortForType(
+          type.code,
+          academicStartYear,
+        );
+        const initialCohort = round?.cohorts[0] ?? defaultCohort;
 
         return [
           type.id,
           {
             enabled: round !== undefined,
-            start: toDateInput(round?.registrationStart),
-            end: toDateInput(round?.registrationEnd),
-            cohorts: round?.cohorts[0] ?? cohortOptions[0].value,
+            start: round
+              ? toDateInput(round.registrationStart)
+              : suggestedDates.start,
+            end: round
+              ? toDateInput(round.registrationEnd)
+              : suggestedDates.end,
+            cohorts: initialCohort,
             targetCohort:
-              round?.targetCohort ??
-              (type.code === 'DACS'
-                ? 'CTK48'
-                : type.code === 'DACN'
-                  ? 'CTK47'
-                  : 'CTK46'),
-            officialStart: toDateInput(round?.officialStartDate),
-            officialEnd: toDateInput(round?.officialEndDate),
+              round?.targetCohort ?? targetCohortFromYear(initialCohort),
+            officialStart: round
+              ? toDateInput(round.officialStartDate)
+              : suggestedDates.officialStart,
+            officialEnd: round
+              ? toDateInput(round.officialEndDate)
+              : suggestedDates.officialEnd,
             maxStudentsPerTopic:
               round?.maxStudentsPerTopic ??
               (type.code === 'DATN' || type.code === 'KLTN' ? 1 : 2),
@@ -445,7 +584,13 @@ function PlanTabsForm({
         ];
       }),
     );
-  }, [projectTypes, byType, initialRequirements, cohortOptions]);
+  }, [
+    projectTypes,
+    byType,
+    initialRequirements,
+    academicStartYear,
+    suggestedDates,
+  ]);
 
   const [formState, setFormState] =
     useState<Record<number, TabFormState>>(initialFormState);
@@ -477,7 +622,23 @@ function PlanTabsForm({
   async function handleSaveAll() {
     setError(null);
 
-    const validationError = validateAllTabs(projectTypes, formState);
+    const lockedTypeIds = new Set(
+      rows.filter((r) => r.locked).map((r) => r.type.id),
+    );
+    const semesterBounds =
+      semester?.startDate && semester?.endDate
+        ? {
+            start: toDateInput(semester.startDate),
+            end: toDateInput(semester.endDate),
+          }
+        : undefined;
+
+    const validationError = validateAllTabs(
+      projectTypes,
+      formState,
+      lockedTypeIds,
+      semesterBounds,
+    );
     if (validationError) {
       setActiveTypeId(validationError.typeId);
       setError(validationError.message);
@@ -526,7 +687,9 @@ function PlanTabsForm({
         rounds: plan,
       });
 
-      const savedRoundMap = new Map(savedRounds.map((r) => [r.projectTypeId, r]));
+      const savedRoundMap = new Map(
+        savedRounds.map((r) => [r.projectTypeId, r]),
+      );
 
       await Promise.all(
         enabledTabs.map(async (entry) => {
@@ -775,14 +938,31 @@ function PlanTabsForm({
                             disabled={locked}
                             value={row.cohorts}
                             onValueChange={(value) => {
-                              if (value) patch(type.id, { cohorts: value });
+                              if (!value) return;
+                              const autoTarget = targetCohortFromYear(value);
+                              const currentTarget = row.targetCohort.trim();
+                              const isAutoOrEmpty =
+                                !currentTarget ||
+                                /^CTK\d+$/i.test(currentTarget);
+                              patch(type.id, {
+                                cohorts: value,
+                                ...(isAutoOrEmpty && autoTarget
+                                  ? { targetCohort: autoTarget }
+                                  : {}),
+                              });
                             }}
                           >
                             <SelectTrigger
                               id={`cohorts-${type.id}`}
                               className="w-full h-9 text-sm rounded-lg border-[1.5px] border-slate-400 dark:border-neutral-700 hover:border-slate-500 dark:hover:border-neutral-500 bg-slate-100 hover:bg-slate-200/50 focus:bg-white dark:bg-[#141414] dark:hover:bg-[#171717] px-3 text-slate-900 dark:text-neutral-100 transition focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 dark:focus:border-primary dark:focus:ring-2 dark:focus:ring-primary/20 shadow-xs"
                             >
-                              <SelectValue placeholder="Chọn khoá" />
+                              <SelectValue placeholder="Chọn khoá">
+                                {(val) =>
+                                  val
+                                    ? formatCohortLabel(String(val))
+                                    : 'Chọn khoá'
+                                }
+                              </SelectValue>
                             </SelectTrigger>
                             <SelectContent className="border-slate-200 dark:border-neutral-700 bg-white dark:bg-[#1e1e1e]">
                               {cohortOptions.map((opt) => (
@@ -838,6 +1018,11 @@ function PlanTabsForm({
                           label="Ngày bắt đầu"
                           disabled={locked}
                           value={row.officialStart}
+                          invalid={
+                            row.officialStart !== '' &&
+                            row.start !== '' &&
+                            row.officialStart < row.start
+                          }
                           onChange={(officialStart) => {
                             let officialEnd = row.officialEnd;
                             if (officialStart && !officialEnd) {
@@ -883,7 +1068,10 @@ function PlanTabsForm({
                             value={row.maxStudentsPerTopic}
                             onChange={(e) =>
                               patch(type.id, {
-                                maxStudentsPerTopic: Math.max(1, Number(e.target.value) || 1),
+                                maxStudentsPerTopic: Math.max(
+                                  1,
+                                  Number(e.target.value) || 1,
+                                ),
                               })
                             }
                             className="h-9 w-full rounded-lg border-[1.5px] border-slate-400 dark:border-neutral-700 hover:border-slate-500 dark:hover:border-neutral-500 bg-slate-100 hover:bg-slate-200/50 focus:bg-white dark:bg-[#141414] dark:hover:bg-[#171717] px-3 text-sm text-slate-900 dark:text-neutral-100 transition focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 dark:focus:border-primary dark:focus:ring-2 dark:focus:ring-primary/20 disabled:opacity-50 shadow-xs"
