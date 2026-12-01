@@ -607,6 +607,9 @@ export interface UserAccount {
     lecturerCode: string;
     fullName: string;
     academicTitle: string | null;
+    isHomeroomTeacher?: boolean;
+    isHeadOfDepartment?: boolean;
+    isAcademicAssistant?: boolean;
   } | null;
 }
 

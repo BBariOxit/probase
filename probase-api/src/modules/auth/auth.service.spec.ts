@@ -448,6 +448,58 @@ describe('AuthService password backoff', () => {
       expect(result.user.mustChangePassword).toBe(false);
     });
 
+    it('falls back to userinfo email and email_verified when tokeninfo omits them', async () => {
+      global.fetch = jest.fn().mockImplementation((url: string) => {
+        if (url.includes('tokeninfo')) {
+          return Promise.resolve({
+            ok: true,
+            json: () =>
+              Promise.resolve({
+                aud: 'client-app-id',
+                azp: 'client-app-id',
+              }),
+          } as Response);
+        }
+        return Promise.resolve({
+          ok: true,
+          json: () =>
+            Promise.resolve({
+              email: '2299980@dlu.edu.vn',
+              email_verified: true,
+              name: 'Nguyễn Văn An',
+              picture: 'https://avatar.google.com/an.jpg',
+            }),
+        } as Response);
+      });
+
+      findUnique.mockResolvedValue({
+        id: 169,
+        email: '2299980@dlu.edu.vn',
+        role: 'STUDENT',
+        isActive: true,
+        mustChangePassword: false,
+        failedPasswordCount: 0,
+        passwordRetryAfter: null,
+        avatarUrl: null,
+        studentProfile: {
+          id: 93,
+          studentCode: '2299980',
+          fullName: 'Nguyễn Văn An',
+          majorId: 1,
+          class: 'CTK46PM',
+          cohort: '2022',
+        },
+        lecturerProfile: null,
+      });
+
+      const result = await service.googleLogin({
+        accessToken: 'ya29.no-email-in-tokeninfo',
+      });
+      expect(result).toHaveProperty('accessToken');
+      expect(result.user.email).toBe('2299980@dlu.edu.vn');
+      expect(result.user.studentProfile?.studentCode).toBe('2299980');
+    });
+
     it('matches student account by extracting 7-digit studentCode from email when emails mismatch', async () => {
       global.fetch = jest.fn().mockResolvedValue({
         ok: true,

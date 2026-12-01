@@ -104,12 +104,17 @@ export interface UserPatch {
 }
 
 export function useUpdateUser() {
+  const queryClient = useQueryClient();
   const invalidate = useInvalidateUsers();
 
   return useMutation({
     mutationFn: ({ id, ...patch }: UserPatch & { id: number }) =>
       api<UserAccount>(`/users/${id}`, { method: 'PATCH', body: patch }),
-    onSuccess: invalidate,
+    onSuccess: () => {
+      invalidate();
+      queryClient.invalidateQueries({ queryKey: ['lecturers'] });
+      queryClient.invalidateQueries({ queryKey: ['permissions'] });
+    },
   });
 }
 

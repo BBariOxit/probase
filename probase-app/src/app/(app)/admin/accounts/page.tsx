@@ -117,6 +117,14 @@ function codeOf(user: UserAccount): string | null {
   );
 }
 
+function effectiveRole(user: UserAccount): Role {
+  if (user.role === 'ADMIN') return 'ADMIN';
+  if (user.role === 'GVCN' || user.lecturerProfile?.isHomeroomTeacher) {
+    return 'GVCN';
+  }
+  return user.role;
+}
+
 export default function AccountsPage() {
   const allowed = useRequireRole('ADMIN');
   const currentUserId = useSession((s) => s.user?.id);
@@ -358,15 +366,28 @@ export default function AccountsPage() {
                     )}
                   </TableCell>
                   <TableCell>
-                    {user.role === 'ADMIN' ? (
-                      <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-purple-50 text-purple-700 dark:bg-purple-950/40 dark:text-purple-300 border border-purple-200 dark:border-purple-800/60">
-                        Quản trị viên
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 text-slate-700 dark:bg-neutral-800 dark:text-neutral-300 border border-slate-200/80 dark:border-neutral-700/80">
-                        {ROLE_LABEL[user.role]}
-                      </span>
-                    )}
+                    {(() => {
+                      const displayRole = effectiveRole(user);
+                      if (displayRole === 'ADMIN') {
+                        return (
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-purple-50 text-purple-700 dark:bg-purple-950/40 dark:text-purple-300 border border-purple-200 dark:border-purple-800/60">
+                            Quản trị viên
+                          </span>
+                        );
+                      }
+                      if (displayRole === 'GVCN') {
+                        return (
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60">
+                            {ROLE_LABEL.GVCN}
+                          </span>
+                        );
+                      }
+                      return (
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 text-slate-700 dark:bg-neutral-800 dark:text-neutral-300 border border-slate-200/80 dark:border-neutral-700/80">
+                          {ROLE_LABEL[displayRole]}
+                        </span>
+                      );
+                    })()}
                   </TableCell>
                   <TableCell>
                     {user.isActive ? (
@@ -570,8 +591,9 @@ function EditUserDialog({
   onClose: () => void;
 }) {
   const update = useUpdateUser();
+  const initialRole = effectiveRole(user);
   const [email, setEmail] = useState(user.email);
-  const [role, setRole] = useState<Role>(user.role);
+  const [role, setRole] = useState<Role>(initialRole);
   const [isActive, setIsActive] = useState(user.isActive);
   const [error, setError] = useState<string | null>(null);
 
@@ -581,7 +603,7 @@ function EditUserDialog({
       await update.mutateAsync({
         id: user.id,
         ...(email.trim() !== user.email && { email: email.trim() }),
-        ...(role !== user.role && { role }),
+        ...(role !== initialRole && { role }),
         ...(isActive !== user.isActive && { isActive }),
       });
       onClose();
@@ -594,7 +616,7 @@ function EditUserDialog({
 
   const changed =
     email.trim() !== user.email ||
-    role !== user.role ||
+    role !== initialRole ||
     isActive !== user.isActive;
 
   return (
