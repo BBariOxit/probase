@@ -19,6 +19,7 @@ import {
   type SemesterTerm,
 } from '@/lib/semester-utils';
 import { Button } from '@/components/ui/button';
+import { DateField } from '@/components/shared/date-field';
 import {
   Dialog,
   DialogContent,
@@ -96,8 +97,12 @@ export const createSemesterFormSchema = (
       code: z
         .string({ error: 'Vui lòng nhập mã học kỳ' })
         .min(1, 'Vui lòng nhập mã học kỳ'),
-      startDate: z.string().optional(),
-      endDate: z.string().optional(),
+      startDate: z
+        .string({ error: 'Vui lòng chọn ngày bắt đầu' })
+        .min(1, 'Vui lòng chọn ngày bắt đầu'),
+      endDate: z
+        .string({ error: 'Vui lòng chọn ngày kết thúc' })
+        .min(1, 'Vui lòng chọn ngày kết thúc'),
       gradeDeadline: z.string().optional().nullable(),
     })
     .superRefine((data, ctx) => {
@@ -117,6 +122,26 @@ export const createSemesterFormSchema = (
           });
         }
       }
+
+      if (data.startDate && data.endDate && data.endDate <= data.startDate) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: 'Ngày kết thúc phải sau ngày bắt đầu',
+          path: ['endDate'],
+        });
+      }
+
+      if (
+        data.startDate &&
+        data.gradeDeadline &&
+        data.gradeDeadline < data.startDate
+      ) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: 'Hạn nhập điểm phải từ ngày bắt đầu trở đi',
+          path: ['gradeDeadline'],
+        });
+      }
     });
 
 export type SemesterFormValues = {
@@ -124,8 +149,8 @@ export type SemesterFormValues = {
   term: SemesterTerm;
   name: string;
   code: string;
-  startDate?: string;
-  endDate?: string;
+  startDate: string;
+  endDate: string;
   gradeDeadline?: string | null;
 };
 
@@ -272,7 +297,10 @@ export function SemesterDialog({
     });
     const currentTerm = form.getValues('term');
     const auto = buildSemester(newYear, currentTerm);
-    form.setValue('code', auto.code, { shouldValidate: true, shouldDirty: true });
+    form.setValue('code', auto.code, {
+      shouldValidate: true,
+      shouldDirty: true,
+    });
     if (!isCustomNameOpen) {
       form.setValue('name', auto.name, {
         shouldValidate: true,
@@ -280,9 +308,18 @@ export function SemesterDialog({
       });
     }
     const dates = getDefaultSemesterDates(newYear, currentTerm);
-    form.setValue('startDate', dates.startDate);
-    form.setValue('endDate', dates.endDate);
-    form.setValue('gradeDeadline', dates.gradeDeadline);
+    form.setValue('startDate', dates.startDate, {
+      shouldValidate: true,
+      shouldDirty: true,
+    });
+    form.setValue('endDate', dates.endDate, {
+      shouldValidate: true,
+      shouldDirty: true,
+    });
+    form.setValue('gradeDeadline', dates.gradeDeadline, {
+      shouldValidate: true,
+      shouldDirty: true,
+    });
   };
 
   const handleTermChange = (newTerm: SemesterTerm) => {
@@ -292,7 +329,10 @@ export function SemesterDialog({
     });
     const currentYear = form.getValues('academicYear');
     const auto = buildSemester(currentYear, newTerm);
-    form.setValue('code', auto.code, { shouldValidate: true, shouldDirty: true });
+    form.setValue('code', auto.code, {
+      shouldValidate: true,
+      shouldDirty: true,
+    });
     if (!isCustomNameOpen) {
       form.setValue('name', auto.name, {
         shouldValidate: true,
@@ -300,9 +340,18 @@ export function SemesterDialog({
       });
     }
     const dates = getDefaultSemesterDates(currentYear, newTerm);
-    form.setValue('startDate', dates.startDate);
-    form.setValue('endDate', dates.endDate);
-    form.setValue('gradeDeadline', dates.gradeDeadline);
+    form.setValue('startDate', dates.startDate, {
+      shouldValidate: true,
+      shouldDirty: true,
+    });
+    form.setValue('endDate', dates.endDate, {
+      shouldValidate: true,
+      shouldDirty: true,
+    });
+    form.setValue('gradeDeadline', dates.gradeDeadline, {
+      shouldValidate: true,
+      shouldDirty: true,
+    });
   };
 
   const handleSubmit = async (values: SemesterFormValues) => {
@@ -312,10 +361,7 @@ export function SemesterDialog({
         values.academicYear,
         values.term,
       );
-      const dates = getDefaultSemesterDates(
-        values.academicYear,
-        values.term,
-      );
+      const dates = getDefaultSemesterDates(values.academicYear, values.term);
 
       const payload: SemesterInput = {
         academicYear: values.academicYear,
@@ -327,8 +373,9 @@ export function SemesterDialog({
         code: autoCode,
         startDate: values.startDate || dates.startDate,
         endDate: values.endDate || dates.endDate,
-        gradeSubmissionDeadline:
-          values.gradeDeadline?.trim() || dates.gradeDeadline || null,
+        gradeSubmissionDeadline: values.gradeDeadline?.trim()
+          ? values.gradeDeadline.trim()
+          : null,
       };
 
       await onSubmit(payload);
@@ -522,7 +569,10 @@ export function SemesterDialog({
                               type="button"
                               onClick={() => {
                                 setIsCustomNameOpen(false);
-                                const auto = buildSemester(watchYear, watchTerm);
+                                const auto = buildSemester(
+                                  watchYear,
+                                  watchTerm,
+                                );
                                 form.setValue('name', auto.name, {
                                   shouldValidate: true,
                                   shouldDirty: true,
@@ -554,6 +604,55 @@ export function SemesterDialog({
                     />
                   </div>
                 )}
+
+                {/* Hàng 3: Thời gian học kỳ (tự động điền mặc định, vẫn cho phép chỉnh sửa) */}
+                <div className="sm:col-span-2 grid grid-cols-1 gap-3 sm:grid-cols-3 pt-1">
+                  <FormField
+                    control={form.control}
+                    name="startDate"
+                    render={({ field, fieldState }) => (
+                      <DateField
+                        id="semester-start-date"
+                        label="Ngày bắt đầu"
+                        value={field.value ?? ''}
+                        disabled={isSubmitting}
+                        error={fieldState.error?.message}
+                        onChange={(val) => {
+                          field.onChange(val);
+                          void form.trigger(['endDate', 'gradeDeadline']);
+                        }}
+                      />
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="endDate"
+                    render={({ field, fieldState }) => (
+                      <DateField
+                        id="semester-end-date"
+                        label="Ngày kết thúc"
+                        value={field.value ?? ''}
+                        disabled={isSubmitting}
+                        error={fieldState.error?.message}
+                        onChange={field.onChange}
+                      />
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="gradeDeadline"
+                    render={({ field, fieldState }) => (
+                      <DateField
+                        id="semester-grade-deadline"
+                        label="Hạn nhập điểm"
+                        value={field.value ?? ''}
+                        disabled={isSubmitting}
+                        error={fieldState.error?.message}
+                        onChange={(val) => field.onChange(val || null)}
+                      />
+                    )}
+                  />
+                </div>
               </div>
 
               <DialogFooter>

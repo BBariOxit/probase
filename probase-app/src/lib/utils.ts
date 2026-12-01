@@ -5,15 +5,36 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
+const COHORT_EPOCH = 1976;
+
+/** Convert an admission year (e.g. "2022") to DLU cohort number (e.g. 46). */
+export function khoaFromCohort(cohort: string): number | null {
+  const year = Number(cohort);
+  if (!Number.isInteger(year) || year <= COHORT_EPOCH) return null;
+  return year - COHORT_EPOCH;
+}
+
+/** Build default CTK label from an admission year (e.g. "2022" -> "CTK46"). */
+export function targetCohortFromYear(cohort: string): string {
+  const khoa = khoaFromCohort(cohort);
+  return khoa ? `CTK${khoa}` : '';
+}
+
+/** Format admission year with CTK label (e.g. "2022 (CTK46)"). */
+export function formatCohortLabel(cohort: string): string {
+  const ctk = targetCohortFromYear(cohort);
+  return ctk ? `${cohort} (${ctk})` : cohort;
+}
+
 export function getRecentCohorts(
-  count = 5,
+  count = 6,
+  anchorYear = new Date().getFullYear(),
 ): { label: string; value: string }[] {
-  const currentYear = new Date().getFullYear();
   return Array.from({ length: count }, (_, i) => {
-    const year = currentYear - i;
+    const value = String(anchorYear - i);
     return {
-      label: year.toString().slice(-2),
-      value: year.toString(),
+      label: formatCohortLabel(value),
+      value,
     };
   });
 }
@@ -197,5 +218,3 @@ export function formatMajorShort(
     full: name || major.code || '',
   };
 }
-
-

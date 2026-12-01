@@ -8,11 +8,13 @@ import {
   Loader2,
   MoreHorizontal,
   Pencil,
+  Play,
   Plus,
   Settings2,
   Trash2,
 } from 'lucide-react';
 import {
+  useActivateSemester,
   useCreateSemester,
   useDeactivateSemester,
   useDeleteSemester,
@@ -127,12 +129,16 @@ export default function SemestersPage() {
   const create = useCreateSemester();
   const update = useUpdateSemester();
   const remove = useDeleteSemester();
+  const activate = useActivateSemester();
   const deactivate = useDeactivateSemester();
 
   const [editing, setEditing] = useState<Semester | 'new' | null>(null);
   const [deleting, setDeleting] = useState<Semester | null>(null);
+  const [activating, setActivating] = useState<Semester | null>(null);
   const [closing, setClosing] = useState<Semester | null>(null);
   const [now] = useState(() => Date.now());
+
+  const currentActiveSemester = data?.find((s) => s.isActive);
 
   if (!allowed) return null;
 
@@ -164,9 +170,18 @@ export default function SemestersPage() {
             <TableBody>
               {data?.map((semester) => {
                 const start = new Date(semester.startDate).getTime();
+                const end = new Date(semester.endDate).getTime();
                 const isUpcoming =
                   !semester.isActive && !isNaN(start) && start > now;
+                const isEnded = !semester.isActive && !isNaN(end) && end < now;
                 const isActive = semester.isActive;
+
+                const canActivate = !isActive && !isEnded;
+                const activateTooltip = canActivate
+                  ? undefined
+                  : isActive
+                    ? 'Học kỳ này đang mở'
+                    : 'Học kỳ đã kết thúc';
 
                 const canClose = isActive;
                 const closeTooltip = canClose
@@ -232,6 +247,13 @@ export default function SemestersPage() {
                               label="Chỉnh sửa"
                               onClick={() => setEditing(semester)}
                             />
+                            <ActionMenuItem
+                              icon={Play}
+                              label="Mở học kỳ"
+                              disabled={!canActivate}
+                              tooltip={activateTooltip}
+                              onClick={() => setActivating(semester)}
+                            />
                             <DropdownMenuSeparator />
                             <ActionMenuItem
                               icon={CircleOff}
@@ -284,6 +306,9 @@ export default function SemestersPage() {
         )}
       </div>
 
+      {activate.error && (
+        <p className="text-sm text-destructive">{activate.error.message}</p>
+      )}
       {deactivate.error && (
         <p className="text-sm text-destructive">{deactivate.error.message}</p>
       )}
@@ -303,6 +328,19 @@ export default function SemestersPage() {
           }
         />
       )}
+
+      <ConfirmDialog
+        open={activating !== null}
+        onOpenChange={(open) => !open && setActivating(null)}
+        title="Mở học kỳ?"
+        description={
+          currentActiveSemester && currentActiveSemester.id !== activating?.id
+            ? `Học kỳ "${activating?.name}" sẽ được kích hoạt làm học kỳ hiện tại, đồng thời tự động đóng "${currentActiveSemester.name}".`
+            : `Học kỳ "${activating?.name}" sẽ được kích hoạt làm học kỳ hiện tại của hệ thống.`
+        }
+        confirmLabel="Mở học kỳ"
+        onConfirm={() => activate.mutateAsync(activating!.id)}
+      />
 
       <ConfirmDialog
         open={closing !== null}
