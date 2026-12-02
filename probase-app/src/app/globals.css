@@ -211,6 +211,12 @@
     @apply font-sans;
   }
 
+  /* Hide Edge's native password reveal button so custom eye toggles don't duplicate */
+  input[type='password']::-ms-reveal,
+  input[type='password']::-ms-clear {
+    display: none;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *,
     ::before,
