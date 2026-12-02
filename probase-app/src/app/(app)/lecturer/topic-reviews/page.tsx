@@ -9,10 +9,10 @@ import {
   Loader2,
   RotateCcw,
   Search,
-  X,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useMyProfile } from '@/lib/api/me';
+import { useLecturerDirectory } from '@/lib/api/lecturers';
 import { useMyPermissions } from '@/lib/api/permissions';
 import {
   useBulkDepartmentReviewTopics,
@@ -27,6 +27,7 @@ import {
 } from '@/components/shared/bulk-action-bar';
 import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { EmptyState } from '@/components/shared/empty-state';
+import { LecturerCombobox } from '@/components/shared/lecturer-combobox';
 import { PaginationBar } from '@/components/shared/pagination-bar';
 import { TopicReviewSheet } from '@/components/topics/topic-review-sheet';
 import { TopicStatusBadge } from '@/components/topics/topic-status-badge';
@@ -69,10 +70,13 @@ const dateFormat = new Intl.DateTimeFormat('vi-VN', {
 });
 
 const STATUS_FILTERS = [
-  { value: 'PENDING_DEPARTMENT', label: 'Chờ duyệt' },
-  { value: 'APPROVED', label: 'Đã duyệt' },
   { value: 'ALL', label: 'Tất cả trạng thái' },
+  { value: 'PENDING_DEPARTMENT', label: 'Chờ duyệt' },
+  { value: 'DRAFT', label: 'Bản nháp' },
+  { value: 'APPROVED', label: 'Đã duyệt' },
 ] as const;
+
+type ReviewStatusFilter = (typeof STATUS_FILTERS)[number]['value'];
 
 export default function LecturerTopicReviewsPage() {
   const allowed = useRequireRole(['LECTURER', 'GVCN']);
@@ -85,13 +89,8 @@ export default function LecturerTopicReviewsPage() {
   const canReviewDept = myPermissions?.includes('TOPIC_REVIEW_DEPT') ?? false;
 
   const [activeTab, setActiveTab] = useState<'reviews' | 'progress'>('reviews');
-  const [filterStatus, setFilterStatus] = useState<
-    'PENDING_DEPARTMENT' | 'APPROVED' | 'ALL'
-  >('PENDING_DEPARTMENT');
+  const [filterStatus, setFilterStatus] = useState<ReviewStatusFilter>('ALL');
   const [filterLecturerId, setFilterLecturerId] = useState<number | null>(null);
-  const [filterLecturerName, setFilterLecturerName] = useState<string | null>(
-    null,
-  );
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
   const [selectedTopicId, setSelectedTopicId] = useState<number | null>(null);
@@ -105,11 +104,22 @@ export default function LecturerTopicReviewsPage() {
   const activeSemester = semesters?.find((s) => s.isActive);
   const activeSemesterId = activeSemester?.id ?? semesters?.[0]?.id;
 
+  const { data: directoryData } = useLecturerDirectory({
+    ...(lecturer?.major?.id ? { majorId: lecturer.major.id } : {}),
+    limit: 100,
+  });
+  const departmentLecturers = directoryData?.items ?? [];
+
   const { data, isPending, error } = useTopics(
     {
-      reviewStage: filterStatus === 'ALL' ? 'ALL' : 'DEPARTMENT',
+      reviewStage:
+        filterStatus === 'ALL' || filterStatus === 'DRAFT'
+          ? 'ALL'
+          : 'DEPARTMENT',
       ...(lecturer?.major?.id ? { majorId: lecturer.major.id } : {}),
-      ...(filterStatus === 'APPROVED' ? { status: 'APPROVED' } : {}),
+      ...(filterStatus === 'APPROVED' || filterStatus === 'DRAFT'
+        ? { status: filterStatus }
+        : {}),
       ...(filterLecturerId ? { lecturerId: filterLecturerId } : {}),
       page,
       limit: TOPIC_PAGE_SIZE,
@@ -239,9 +249,8 @@ export default function LecturerTopicReviewsPage() {
         <RoundLecturerProgressTab
           semesterId={activeSemesterId}
           defaultMajorId={lecturer?.major?.id}
-          onFilterByLecturer={(lecturerId, lecturerName) => {
+          onFilterByLecturer={(lecturerId) => {
             setFilterLecturerId(lecturerId);
-            setFilterLecturerName(lecturerName || null);
             setFilterStatus('ALL');
             setPage(1);
             setActiveTab('reviews');
@@ -270,6 +279,7 @@ export default function LecturerTopicReviewsPage() {
                 if (
                   val === 'PENDING_DEPARTMENT' ||
                   val === 'APPROVED' ||
+                  val === 'DRAFT' ||
                   val === 'ALL'
                 ) {
                   setFilterStatus(val);
@@ -282,7 +292,7 @@ export default function LecturerTopicReviewsPage() {
                 <SelectValue>
                   {(value) =>
                     STATUS_FILTERS.find((option) => option.value === value)
-                      ?.label ?? 'Chờ duyệt'
+                      ?.label ?? 'Tất cả trạng thái'
                   }
                 </SelectValue>
               </SelectTrigger>
@@ -295,25 +305,18 @@ export default function LecturerTopicReviewsPage() {
               </SelectContent>
             </Select>
 
-            {filterLecturerId && (
-              <div className="flex items-center gap-1.5 rounded-lg border border-primary/30 bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary">
-                <span>
-                  Giảng viên: {filterLecturerName ?? `#${filterLecturerId}`}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setFilterLecturerId(null);
-                    setFilterLecturerName(null);
-                    setPage(1);
-                  }}
-                  className="rounded-full p-0.5 hover:bg-primary/20 cursor-pointer"
-                  title="Xoá bộ lọc giảng viên"
-                >
-                  <X className="size-3" />
-                </button>
-              </div>
-            )}
+            <LecturerCombobox
+              lecturers={departmentLecturers}
+              value={filterLecturerId ?? 0}
+              onChange={(val) => {
+                setFilterLecturerId(val > 0 ? val : null);
+                setPage(1);
+                clearSelection();
+              }}
+              size="default"
+              className="w-48 sm:w-56 shrink-0"
+              aria-label="Lọc theo giảng viên"
+            />
 
             {data && (
               <span className="ml-auto text-sm text-muted-foreground">

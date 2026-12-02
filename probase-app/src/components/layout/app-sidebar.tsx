@@ -122,10 +122,10 @@ export function AppSidebar({ user }: { user: SessionUser }) {
             if (item.href === '/admin/allocations') {
               return hasAllocationPerm;
             }
-            if (
-              item.href === '/admin/semesters' ||
-              item.href === '/admin/students'
-            ) {
+            if (item.href === '/admin/semesters') {
+              return false;
+            }
+            if (item.href === '/admin/students') {
               return hasTopicRegistryPerm;
             }
             return true;

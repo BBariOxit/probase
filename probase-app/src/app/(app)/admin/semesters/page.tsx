@@ -22,7 +22,7 @@ import {
   useUpdateSemester,
 } from '@/lib/api/master-data';
 import type { Semester } from '@/lib/api/types';
-import { useRequirePermission } from '@/lib/auth/use-require-role';
+import { useRequireRole } from '@/lib/auth/use-require-role';
 import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { EmptyState } from '@/components/shared/empty-state';
 import { StatusPill, type StatusTone } from '@/components/shared/status-pill';
@@ -124,7 +124,8 @@ function ActionMenuItem({
 }
 
 export default function SemestersPage() {
-  const { allowed, isAdmin } = useRequirePermission('TOPIC_REGISTRY');
+  const allowed = useRequireRole('ADMIN');
+  const isAdmin = allowed;
   const { data, isPending, error } = useSemesters();
   const create = useCreateSemester();
   const update = useUpdateSemester();

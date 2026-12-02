@@ -25,7 +25,7 @@ import type {
   RoundPlanInput,
   SubmissionRequirement,
 } from '@/lib/api/types';
-import { useRequirePermission } from '@/lib/auth/use-require-role';
+import { useRequireRole } from '@/lib/auth/use-require-role';
 import { useBreadcrumbLabel } from '@/lib/breadcrumb-context';
 import {
   cn,
@@ -320,7 +320,7 @@ export default function SemesterRoundsPage({
 }) {
   const { id } = use(params);
   const semesterId = Number(id);
-  const { allowed } = useRequirePermission('TOPIC_REGISTRY');
+  const allowed = useRequireRole('ADMIN');
 
   const { data: semesters } = useSemesters();
   const { data: projectTypes } = useProjectTypes();

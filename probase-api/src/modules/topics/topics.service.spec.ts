@@ -125,7 +125,7 @@ describe('TopicsService', () => {
       );
     });
 
-    it('returns non-draft topics when reviewStage is ALL', async () => {
+    it('returns all topics including drafts when reviewStage is ALL', async () => {
       await service.findAll(
         {
           reviewStage: 'ALL',
@@ -139,13 +139,8 @@ describe('TopicsService', () => {
         Role.LECTURER,
       );
 
-      expect(prisma.topic.findMany).toHaveBeenCalledWith(
-        expect.objectContaining({
-          where: expect.objectContaining({
-            status: { not: TopicStatus.DRAFT },
-          }),
-        }),
-      );
+      const findManyCall = prisma.topic.findMany.mock.calls[0][0];
+      expect(findManyCall.where.status).toBeUndefined();
     });
 
     it('throws ForbiddenException when ADMIN requests reviewStage queue', async () => {

@@ -320,12 +320,7 @@ export class TopicsService {
         }
       } else {
         if (query.status) {
-          where.status =
-            query.status === TopicStatus.DRAFT
-              ? { in: [] }
-              : { equals: query.status };
-        } else {
-          where.status = { not: TopicStatus.DRAFT };
+          where.status = { equals: query.status };
         }
       }
       if (query.lecturerId) {

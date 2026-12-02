@@ -139,12 +139,6 @@ export const NAV_BY_ROLE: Record<Role, NavGroup[]> = {
           ready: true,
         },
         {
-          href: '/admin/semesters',
-          label: 'Đợt đăng ký',
-          icon: CalendarRange,
-          ready: true,
-        },
-        {
           href: '/admin/students',
           label: 'SV đủ điều kiện',
           icon: BookUser,
@@ -168,12 +162,6 @@ export const NAV_BY_ROLE: Record<Role, NavGroup[]> = {
           href: '/admin/allocations',
           label: 'Phân bổ đề tài',
           icon: Shuffle,
-          ready: true,
-        },
-        {
-          href: '/admin/semesters',
-          label: 'Đợt đăng ký',
-          icon: CalendarRange,
           ready: true,
         },
         {
