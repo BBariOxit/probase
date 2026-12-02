@@ -229,7 +229,7 @@ export default function AdminTopicRegistryPage() {
 
   const [activeTab, setActiveTab] = useState<'topics' | 'progress'>('topics');
   const effectiveTab =
-    !canManageRegistry && activeTab === 'progress' ? 'topics' : activeTab;
+    !isAdmin && activeTab === 'progress' ? 'topics' : activeTab;
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<TopicStatus | 'ALL'>('ALL');
@@ -358,7 +358,7 @@ export default function AdminTopicRegistryPage() {
             >
               Sổ đề tài
             </button>
-            {canManageRegistry && (
+            {isAdmin && (
               <button
                 type="button"
                 onClick={() => setActiveTab('progress')}
@@ -730,7 +730,7 @@ export default function AdminTopicRegistryPage() {
           )}
         </TabsContent>
 
-        {canManageRegistry && (
+        {isAdmin && (
           <TabsContent value="progress">
             <RoundLecturerProgressTab
               semesterId={activeSemesterId}
