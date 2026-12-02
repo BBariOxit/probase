@@ -76,12 +76,10 @@ const PAGE_SIZE = 15;
 
 const STATUS_OPTIONS: { value: TopicStatus | 'ALL'; label: string }[] = [
   { value: 'ALL', label: 'Mọi trạng thái' },
-  { value: 'PENDING_DEPARTMENT', label: 'Chờ Bộ môn duyệt' },
   { value: 'APPROVED', label: 'Đã duyệt — chờ mở' },
   { value: 'OPEN', label: 'Đang mở' },
   { value: 'IN_PROGRESS', label: 'Đang thực hiện' },
   { value: 'COMPLETED', label: 'Hoàn thành' },
-  { value: 'REJECTED', label: 'Bị từ chối' },
 ];
 
 const STATUS_LABELS: Record<TopicStatus, { label: string; className: string }> =

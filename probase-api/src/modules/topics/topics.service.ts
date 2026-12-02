@@ -319,9 +319,14 @@ export class TopicsService {
           };
         }
       } else {
-        where.status = query.status
-          ? visibleStatusFilter(role, query.status)
-          : { not: TopicStatus.DRAFT };
+        if (query.status) {
+          where.status =
+            query.status === TopicStatus.DRAFT
+              ? { in: [] }
+              : { equals: query.status };
+        } else {
+          where.status = { not: TopicStatus.DRAFT };
+        }
       }
       if (query.lecturerId) {
         where.lecturerId = query.lecturerId;
@@ -1736,16 +1741,24 @@ function visibleStatusFilter(
     return requested ? { equals: requested } : { in: [...PUBLISHED_STATUSES] };
   }
 
-  // Non-students (ADMIN or LECTURER browsing catalogue)
-  // DRAFT topics must NEVER be visible to others or in admin registry
+  // Non-students (ADMIN or LECTURER browsing registry)
+  // Only topics that have passed TTBM review should appear in the registry.
+  const registryStatuses: TopicStatus[] = [
+    TopicStatus.APPROVED,
+    TopicStatus.APPROVED_OPEN,
+    TopicStatus.OPEN,
+    TopicStatus.ASSIGNED,
+    TopicStatus.IN_PROGRESS,
+    TopicStatus.COMPLETED,
+  ];
   if (requested) {
-    if (requested === TopicStatus.DRAFT) {
+    if (!registryStatuses.includes(requested)) {
       return { in: [] };
     }
     return { equals: requested };
   }
 
-  return { not: TopicStatus.DRAFT };
+  return { in: registryStatuses };
 }
 
 function canSee(status: TopicStatus, role: Role): boolean {
