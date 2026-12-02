@@ -3407,13 +3407,17 @@ async function main() {
   console.log(`[✓] 14. Chỉ tiêu giảng viên theo đợt: Đã thiết lập chỉ tiêu & miễn trừ mẫu`);
 
   // 15. SEED ROLE PERMISSIONS
+  await prisma.rolePermission.deleteMany({
+    where: { role: 'GVCN', permission: 'TOPIC_REGISTRY' },
+  });
+
   const defaultRolePermissions = [
     { role: 'ADMIN', permission: 'TOPIC_REGISTRY' },
     { role: 'ADMIN', permission: 'STUDENT_ALLOCATION' },
     { role: 'ADMIN', permission: 'TOPIC_REVIEW_DEPT' },
     { role: 'ADMIN', permission: 'TOPIC_SIGN_OFF' },
     { role: 'ADMIN', permission: 'LECTURER_ROLE_ASSIGN' },
-    { role: 'GVCN', permission: 'TOPIC_REGISTRY' },
+    { role: 'GVCN', permission: 'TOPIC_SIGN_OFF' },
     { role: 'GVCN', permission: 'STUDENT_ALLOCATION' },
     { role: 'TTBM', permission: 'TOPIC_REVIEW_DEPT' },
   ];
