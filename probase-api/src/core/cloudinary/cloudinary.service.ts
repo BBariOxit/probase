@@ -136,11 +136,7 @@ export class CloudinaryService {
         },
         (error, uploaded) => {
           if (error || !uploaded) {
-            return reject(
-              error instanceof Error
-                ? error
-                : new Error('Cloudinary upload failed'),
-            );
+            return reject(this.toUploadError(error));
           }
           resolve(uploaded);
         },
@@ -167,11 +163,7 @@ export class CloudinaryService {
         },
         (error, uploaded) => {
           if (error || !uploaded) {
-            return reject(
-              error instanceof Error
-                ? error
-                : new Error('Cloudinary upload failed'),
-            );
+            return reject(this.toUploadError(error));
           }
           resolve(uploaded);
         },
@@ -222,11 +214,7 @@ export class CloudinaryService {
         },
         (error, uploaded) => {
           if (error || !uploaded) {
-            return reject(
-              error instanceof Error
-                ? error
-                : new Error('Cloudinary upload failed'),
-            );
+            return reject(this.toUploadError(error));
           }
           resolve(uploaded);
         },
@@ -257,6 +245,28 @@ export class CloudinaryService {
         `Could not delete ${kind} ${publicId}: ${(error as Error).message}`,
       );
     }
+  }
+
+  private toUploadError(error: unknown): Error {
+    if (error instanceof Error) {
+      this.logger.error(`Cloudinary upload failed: ${error.message}`);
+      return error;
+    }
+
+    const details =
+      error && typeof error === 'object'
+        ? JSON.stringify(error)
+        : String(error);
+    this.logger.error(`Cloudinary upload failed: ${details}`);
+
+    const message =
+      error &&
+      typeof error === 'object' &&
+      'message' in error &&
+      typeof error.message === 'string'
+        ? error.message
+        : 'Cloudinary upload failed';
+    return new Error(message);
   }
 
   private assertConfigured(what: 'ảnh' | 'tệp'): void {
